@@ -29,3 +29,6 @@ loadtest/data/
 # Duplicates: report lives in docs/report/, report uses PNG renders only
 docs/Raasta-Report.docx
 docs/uml/rendered/*.svg
+
+# Course brief PDF stays local (summarised in docs/00-brief.md)
+SDA-Project.pdf
