@@ -1,0 +1,31 @@
+.page { min-height: 100dvh; display: grid; place-items: center; padding: var(--space-4); }
+.card {
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-shell);
+  animation: rise-in var(--dur-slow) var(--ease-out) backwards;
+}
+.brand { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+.title { font-size: 20px; }
+.error { animation: fade-in var(--dur-base) var(--ease-out) backwards; color: var(--status-failed-fg); font-size: 14px; }
+.notice {
+  padding: var(--space-3);
+  background: var(--status-pending-bg);
+  color: var(--status-pending-fg);
+  border-radius: var(--radius-well);
+  font-size: 14px;
+  animation: fade-in var(--dur-base) var(--ease-out) backwards;
+}
+.linkBtn { background: none; border: 0; padding: 0; text-decoration: underline; color: inherit; }
+.demo { border-top: 1px solid var(--line); padding-top: var(--space-4); }
+.demoLabel { color: var(--muted); font-size: 13px; margin-bottom: var(--space-2); }
+.demoRow { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.links { margin-top: var(--space-3); font-size: 14px; color: var(--muted); text-align: center; }
+.links a { color: var(--link); font-weight: 500; transition: opacity var(--dur-fast) var(--ease-out); }
+.links a:hover { opacity: 0.8; }

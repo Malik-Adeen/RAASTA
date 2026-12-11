@@ -1,0 +1,40 @@
+.hero {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  flex-wrap: wrap;
+  padding: var(--space-5);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  animation: rise-in var(--dur-slow) var(--ease-out) backwards;
+}
+.heroText { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 200px; }
+.name { margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.01em; }
+.sub { margin: 0; color: var(--muted); }
+.badges { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; margin-top: 4px; }
+.seen { color: var(--muted); font-size: 13px; }
+
+.facts { display: flex; gap: var(--space-5); margin: 0; }
+.facts div { display: flex; flex-direction: column; gap: 2px; }
+.facts dt { font-size: 12px; color: var(--muted); }
+.facts dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.facts a { color: inherit; }
+
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-4); align-items: start; }
+.grid > :nth-child(1) { --i: 1; }
+.grid > :nth-child(2) { --i: 2; }
+@media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+
+.hint { margin: var(--space-3) 0 0; color: var(--muted); font-size: 13px; }
+.hint a { color: var(--link); }
+
+.tasksTitle { margin: var(--space-2) 0 var(--space-1); font-size: 12px; font-weight: 600; color: var(--muted); }
+.tasksTitle:first-child { margin-top: 0; }
+.taskList { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.task { transition: background-color var(--dur-fast) var(--ease-out); display: flex; flex-direction: column; padding: 8px 12px; background: var(--subtle); border-radius: 12px; color: inherit; text-decoration: none; }
+.task:hover { background: var(--status-out-for-delivery-bg); }
+.task:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 1px; }
+.taskId { font-weight: 600; font-size: 14px; font-variant-numeric: tabular-nums; }
+.taskMeta { font-size: 13px; color: var(--muted); }
+.none { margin: 0; color: var(--muted); }

@@ -1,0 +1,883 @@
+{
+ "uid": "raasta-k6",
+ "title": "Raasta — k6 load test",
+ "tags": [
+  "k6",
+  "raasta"
+ ],
+ "timezone": "browser",
+ "schemaVersion": 39,
+ "refresh": "5s",
+ "time": {
+  "from": "now-15m",
+  "to": "now"
+ },
+ "panels": [
+  {
+   "id": 1,
+   "type": "stat",
+   "title": "Active VUs",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "k6influx"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "influxdb",
+      "uid": "k6influx"
+     },
+     "query": "SELECT max(\"value\") FROM \"vus\" WHERE $timeFilter GROUP BY time($__interval) fill(null)",
+     "rawQuery": true,
+     "resultFormat": "time_series",
+     "alias": "Active VUs",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "blue",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "max"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "area",
+    "textMode": "value"
+   }
+  },
+  {
+   "id": 2,
+   "type": "stat",
+   "title": "Requests / s",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "k6influx"
+   },
+   "gridPos": {
+    "x": 4,
+    "y": 0,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "influxdb",
+      "uid": "k6influx"
+     },
+     "query": "SELECT sum(\"value\")/10 FROM \"http_reqs\" WHERE $timeFilter GROUP BY time(10s) fill(0)",
+     "rawQuery": true,
+     "resultFormat": "time_series",
+     "alias": "Requests / s",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "reqps",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "blue",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "mean"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "area",
+    "textMode": "value"
+   }
+  },
+  {
+   "id": 3,
+   "type": "stat",
+   "title": "p95 response (whole run)",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "k6influx"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 0,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "influxdb",
+      "uid": "k6influx"
+     },
+     "query": "SELECT percentile(\"value\",95) FROM \"http_req_duration\" WHERE $timeFilter",
+     "rawQuery": true,
+     "resultFormat": "time_series",
+     "alias": "p95 response (whole run)",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "ms",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       },
+       {
+        "color": "orange",
+        "value": 200
+       },
+       {
+        "color": "red",
+        "value": 300
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "area",
+    "textMode": "value"
+   }
+  },
+  {
+   "id": 4,
+   "type": "stat",
+   "title": "Failed requests",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "k6influx"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 0,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "influxdb",
+      "uid": "k6influx"
+     },
+     "query": "SELECT mean(\"value\") FROM \"http_req_failed\" WHERE $timeFilter",
+     "rawQuery": true,
+     "resultFormat": "time_series",
+     "alias": "Failed requests",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percentunit",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       },
+       {
+        "color": "orange",
+        "value": 0.005
+       },
+       {
+        "color": "red",
+        "value": 0.01
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "area",
+    "textMode": "value"
+   }
+  },
+  {
+   "id": 5,
+   "type": "stat",
+   "title": "WS event latency p95",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "k6influx"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 0,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "influxdb",
+      "uid": "k6influx"
+     },
+     "query": "SELECT percentile(\"value\",95) FROM \"ws_event_latency\" WHERE $timeFilter",
+     "rawQuery": true,
+     "resultFormat": "time_series",
+     "alias": "WS event latency p95",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "ms",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       },
+       {
+        "color": "orange",
+        "value": 150
+       },
+       {
+        "color": "red",
+        "value": 250
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "area",
+    "textMode": "value"
+   }
+  },
+  {
+   "id": 6,
+   "type": "stat",
+   "title": "Deliveries completed",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "k6influx"
+   },
+   "gridPos": {
+    "x": 20,
+    "y": 0,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "influxdb",
+      "uid": "k6influx"
+     },
+     "query": "SELECT sum(\"value\") FROM \"deliveries_completed\" WHERE $timeFilter",
+     "rawQuery": true,
+     "resultFormat": "time_series",
+     "alias": "Deliveries completed",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "blue",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "area",
+    "textMode": "value"
+   }
+  },
+  {
+   "id": 7,
+   "type": "timeseries",
+   "title": "Virtual users and iterations",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "k6influx"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 4,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "influxdb",
+      "uid": "k6influx"
+     },
+     "query": "SELECT max(\"value\") FROM \"vus\" WHERE $timeFilter GROUP BY time($__interval) fill(null)",
+     "rawQuery": true,
+     "resultFormat": "time_series",
+     "alias": "total VUs",
+     "refId": "A"
+    },
+    {
+     "datasource": {
+      "type": "influxdb",
+      "uid": "k6influx"
+     },
+     "query": "SELECT count(\"value\") FROM \"iterations\" WHERE \"scenario\" =~ /.+/ AND $timeFilter GROUP BY time(10s), \"scenario\" fill(0)",
+     "rawQuery": true,
+     "resultFormat": "time_series",
+     "alias": "iterations/10s $tag_scenario",
+     "refId": "B"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 8,
+      "showPoints": "never",
+      "spanNulls": true
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "table",
+     "placement": "right",
+     "calcs": [
+      "mean",
+      "max"
+     ]
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "id": 8,
+   "type": "timeseries",
+   "title": "Requests per second by scenario",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "k6influx"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 4,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "influxdb",
+      "uid": "k6influx"
+     },
+     "query": "SELECT sum(\"value\")/10 FROM \"http_reqs\" WHERE \"scenario\" =~ /.+/ AND $timeFilter GROUP BY time(10s), \"scenario\" fill(0)",
+     "rawQuery": true,
+     "resultFormat": "time_series",
+     "alias": "$tag_scenario",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "reqps",
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 8,
+      "showPoints": "never",
+      "spanNulls": true
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "table",
+     "placement": "right",
+     "calcs": [
+      "mean",
+      "max"
+     ]
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "id": 9,
+   "type": "timeseries",
+   "title": "p95 response time by endpoint",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "k6influx"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 12,
+    "w": 24,
+    "h": 9
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "influxdb",
+      "uid": "k6influx"
+     },
+     "query": "SELECT percentile(\"value\",95) FROM \"http_req_duration\" WHERE $timeFilter GROUP BY time(10s), \"name\" fill(null)",
+     "rawQuery": true,
+     "resultFormat": "time_series",
+     "alias": "$tag_name",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "ms",
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "never",
+      "spanNulls": true,
+      "thresholdsStyle": {
+       "mode": "line+area"
+      }
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "transparent",
+        "value": null
+       },
+       {
+        "color": "red",
+        "value": 300
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "table",
+     "placement": "right",
+     "calcs": [
+      "mean",
+      "max"
+     ]
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "id": 10,
+   "type": "timeseries",
+   "title": "Response time: median / p95 / max (all requests)",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "k6influx"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 21,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "influxdb",
+      "uid": "k6influx"
+     },
+     "query": "SELECT median(\"value\") FROM \"http_req_duration\" WHERE $timeFilter GROUP BY time(10s) fill(null)",
+     "rawQuery": true,
+     "resultFormat": "time_series",
+     "alias": "median",
+     "refId": "A"
+    },
+    {
+     "datasource": {
+      "type": "influxdb",
+      "uid": "k6influx"
+     },
+     "query": "SELECT percentile(\"value\",95) FROM \"http_req_duration\" WHERE $timeFilter GROUP BY time(10s) fill(null)",
+     "rawQuery": true,
+     "resultFormat": "time_series",
+     "alias": "p95",
+     "refId": "B"
+    },
+    {
+     "datasource": {
+      "type": "influxdb",
+      "uid": "k6influx"
+     },
+     "query": "SELECT max(\"value\") FROM \"http_req_duration\" WHERE $timeFilter GROUP BY time(10s) fill(null)",
+     "rawQuery": true,
+     "resultFormat": "time_series",
+     "alias": "max",
+     "refId": "C"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "ms",
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 8,
+      "showPoints": "never",
+      "spanNulls": true
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "table",
+     "placement": "right",
+     "calcs": [
+      "mean",
+      "max"
+     ]
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "id": 11,
+   "type": "timeseries",
+   "title": "Failed requests by status and endpoint",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "k6influx"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 21,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "influxdb",
+      "uid": "k6influx"
+     },
+     "query": "SELECT sum(\"value\") FROM \"http_req_failed\" WHERE \"expected_response\" = 'false' AND $timeFilter GROUP BY time(10s), \"status\", \"name\" fill(0)",
+     "rawQuery": true,
+     "resultFormat": "time_series",
+     "alias": "$tag_status $tag_name",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 8,
+      "showPoints": "never",
+      "spanNulls": true
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "table",
+     "placement": "right",
+     "calcs": [
+      "mean",
+      "max"
+     ]
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "id": 12,
+   "type": "timeseries",
+   "title": "WebSocket: live event latency (server ts -> client)",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "k6influx"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 29,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "influxdb",
+      "uid": "k6influx"
+     },
+     "query": "SELECT percentile(\"value\",95) FROM \"ws_event_latency\" WHERE $timeFilter GROUP BY time(10s) fill(null)",
+     "rawQuery": true,
+     "resultFormat": "time_series",
+     "alias": "p95",
+     "refId": "A"
+    },
+    {
+     "datasource": {
+      "type": "influxdb",
+      "uid": "k6influx"
+     },
+     "query": "SELECT median(\"value\") FROM \"ws_event_latency\" WHERE $timeFilter GROUP BY time(10s) fill(null)",
+     "rawQuery": true,
+     "resultFormat": "time_series",
+     "alias": "median",
+     "refId": "B"
+    },
+    {
+     "datasource": {
+      "type": "influxdb",
+      "uid": "k6influx"
+     },
+     "query": "SELECT percentile(\"value\",95) FROM \"ws_connecting\" WHERE $timeFilter GROUP BY time(10s) fill(null)",
+     "rawQuery": true,
+     "resultFormat": "time_series",
+     "alias": "connect p95",
+     "refId": "C"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "ms",
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 8,
+      "showPoints": "never",
+      "spanNulls": true
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "table",
+     "placement": "right",
+     "calcs": [
+      "mean",
+      "max"
+     ]
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "id": 13,
+   "type": "timeseries",
+   "title": "WebSocket: events received per second by type",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "k6influx"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 29,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "influxdb",
+      "uid": "k6influx"
+     },
+     "query": "SELECT sum(\"value\")/10 FROM \"ws_events\" WHERE $timeFilter GROUP BY time(10s), \"type\" fill(0)",
+     "rawQuery": true,
+     "resultFormat": "time_series",
+     "alias": "$tag_type",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 8,
+      "showPoints": "never",
+      "spanNulls": true
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "table",
+     "placement": "right",
+     "calcs": [
+      "mean",
+      "max"
+     ]
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "id": 14,
+   "type": "table",
+   "title": "Per endpoint (whole run)",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "k6influx"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 37,
+    "w": 24,
+    "h": 9
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "influxdb",
+      "uid": "k6influx"
+     },
+     "query": "SELECT count(\"value\") AS \"requests\", mean(\"value\") AS \"avg ms\", percentile(\"value\",95) AS \"p95 ms\", max(\"value\") AS \"max ms\" FROM \"http_req_duration\" WHERE $timeFilter GROUP BY \"name\"",
+     "rawQuery": true,
+     "resultFormat": "table",
+     "alias": "",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "decimals": 1
+    },
+    "overrides": []
+   },
+   "options": {
+    "showHeader": true,
+    "sortBy": [
+     {
+      "displayName": "p95 ms",
+      "desc": true
+     }
+    ]
+   },
+   "transformations": [
+    {
+     "id": "organize",
+     "options": {
+      "excludeByName": {
+       "Time": true
+      },
+      "renameByName": {
+       "name": "endpoint"
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "editable": true,
+ "graphTooltip": 1,
+ "templating": {
+  "list": []
+ },
+ "annotations": {
+  "list": []
+ }
+}

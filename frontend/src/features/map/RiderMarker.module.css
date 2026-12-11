@@ -1,0 +1,105 @@
+.wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: 12px; /* the rotated tip hangs ~9px below the box */
+  transition: opacity var(--dur-fast) var(--ease-out);
+  animation: pin-drop var(--dur-slow) var(--ease-spring) backwards; /* once, when the pin first appears */
+}
+.free { --ring: var(--status-delivered-fg); }
+.busy { --ring: var(--accent-strong); }
+.offline { --ring: var(--status-cancelled-fg); opacity: 0.6; }
+.dim { opacity: 0.3; }
+.open { opacity: 1; }
+
+.pin { display: block; padding: 0; border: 0; background: none; cursor: pointer; }
+.pin:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 8px; }
+/* Teardrop: a square with three round corners, turned so the sharp corner points down. */
+.drop {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: var(--surface);
+  border: 3px solid var(--ring);
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.dropInner { display: block; transform: rotate(45deg); line-height: 0; }
+.open .drop { transform: rotate(-45deg) scale(1.08); }
+
+.card {
+  position: absolute;
+  bottom: calc(100% - 4px);
+  left: 50%;
+  width: 300px;
+  margin-bottom: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  border-top: 3px solid var(--ring);
+  border-radius: var(--radius-well);
+  text-align: left;
+  cursor: default;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(calc(-50% + var(--dx, 0px))) scale(0.92);
+  transform-origin: 50% 100%;
+  transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out), visibility 0s linear var(--dur-fast);
+}
+/* Invisible bridge so the pointer can travel from the pin into the card. */
+.card::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 12px; }
+.open .card {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(calc(-50% + var(--dx, 0px))) scale(1);
+  transition-delay: 0s;
+}
+
+.head { display: flex; align-items: center; gap: var(--space-3); }
+.who { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.name { font-size: 15px; font-weight: 700; color: inherit; text-decoration: none; overflow-wrap: anywhere; }
+.name:hover { text-decoration: underline; }
+.name:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; border-radius: 4px; }
+.sub { font-size: 13px; color: var(--muted); }
+.status { padding: 2px 10px; border-radius: var(--radius-pill); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.s_free { background: var(--status-delivered-bg); color: var(--status-delivered-fg); }
+.s_busy { background: var(--status-out-for-delivery-bg); color: var(--status-out-for-delivery-fg); }
+.s_offline { background: var(--status-cancelled-bg); color: var(--status-cancelled-fg); }
+
+.tasks { display: flex; flex-direction: column; gap: 4px; }
+.tasksTitle { margin: 0; font-size: 12px; font-weight: 600; color: var(--muted); }
+.taskList { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; max-height: 120px; overflow-y: auto; }
+.task { display: flex; flex-direction: column; padding: 6px 10px; background: var(--subtle); border-radius: 12px; color: inherit; text-decoration: none; }
+.task { transition: background-color var(--dur-fast) var(--ease-out); }
+.task:hover { background: var(--status-out-for-delivery-bg); }
+.task:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 1px; }
+.taskId { font-weight: 600; font-size: 13px; font-variant-numeric: tabular-nums; }
+.taskMeta { font-size: 12px; color: var(--muted); }
+.none { margin: 0; font-size: 13px; color: var(--muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  .wrap, .drop, .card { transition: none; }
+  .open .drop { transform: rotate(-45deg); }
+  .card { transform: translateX(calc(-50% + var(--dx, 0px))); }
+  .open .card { transform: translateX(calc(-50% + var(--dx, 0px))); }
+}
+
+/* Not enough room above the pin: open the card underneath it. */
+.below .card {
+  bottom: auto;
+  top: calc(100% - 4px);
+  margin-bottom: 0;
+  margin-top: 4px;
+  transform-origin: 50% 0;
+}
+.below .card::after { top: auto; bottom: 100%; }
+@media (prefers-reduced-motion: reduce) {
+  .card, .drop { transition: none; }
+}

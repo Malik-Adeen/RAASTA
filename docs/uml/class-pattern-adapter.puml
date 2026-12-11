@@ -1,0 +1,60 @@
+@startuml class-pattern-adapter
+' Raasta - Adapter (Structural) - backend/internal/geo/
+' Problem: route geometry/geocoding come from providers with different APIs.
+!theme plain
+skinparam shadowing false
+skinparam roundCorner 8
+skinparam defaultFontSize 13
+skinparam ArrowColor #555555
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 50
+skinparam ranksep 50
+hide empty members
+' Colour = pattern (same in every Raasta diagram)
+!$STATE = "#EFE6FF"
+!$FACTORY = "#E3F5E6"
+!$ADAPTER = "#FFF2D9"
+!$OBSERVER = "#E1EEFF"
+!$STRATEGY = "#FFE4EA"
+!$SERVICE = "#F3F3F3"
+title Adapter — map provider (geo/)
+left to right direction
+
+package "Clients" {
+  class OrderService $SERVICE
+  class PricingService $SERVICE
+  class ETAService $SERVICE
+  class NearestStrategy $SERVICE
+}
+
+interface Provider <<Target>> $ADAPTER {
+  +Geocode(ctx, address) (Point, error)
+  +Route(ctx, from, to Point) (Route, error)
+  +Distance(from, to Point) float64
+}
+
+class SimpleGridAdapter <<Adapter>> $ADAPTER {
+  -router: *gridRouter
+}
+class OSRMAdapter <<Adapter>> $ADAPTER {
+  -client: *osrmClient
+  -router: gridRouter
+}
+class gridRouter <<Adaptee>> $ADAPTER {
+  +StraightLine(a, b Point, n int) []Point
+  +Haversine(a, b Point) float64
+}
+class osrmClient <<Adaptee>> $ADAPTER {
+  +GetRoute(coords string) OSRMResponse
+}
+
+OrderService --> Provider : route geometry
+PricingService --> Provider : distance
+ETAService --> Provider : remaining route
+NearestStrategy --> Provider : rider distance
+Provider <|.. SimpleGridAdapter
+Provider <|.. OSRMAdapter
+SimpleGridAdapter --> gridRouter : adapts
+OSRMAdapter --> osrmClient : adapts
+@enduml

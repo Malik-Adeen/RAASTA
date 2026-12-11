@@ -1,0 +1,186 @@
+/* Design tokens from docs/07-ui-spec.md. Geist, sentence case, borders not shadows. */
+/* Layer order for Tailwind (tailwind.css). Our CSS modules are unlayered, so they always win. */
+@layer theme, base, components, utilities;
+
+@font-face {
+  font-family: 'Geist';
+  src: url('../../node_modules/geist/dist/fonts/geist-sans/Geist-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --canvas: #e9e7e3;
+  --surface: #ffffff;
+  --subtle: #f4f3f0;
+  --ink: #15171a;
+  --muted: #6b6f76;
+  --line: #eceae6;
+  --line-strong: #e6e4e0;
+  --accent: #ff5a1f;
+  --accent-strong: #d93d04;
+  --accent-strong-hover: #bf3503;
+  --on-accent: #ffffff; /* text on --accent-strong */
+  --on-ink: #ffffff; /* text/icons on a --ink fill */
+  --focus: #d93d04;
+  --link: #d93d04; /* link / accent text on surface; 4.5:1 on white */
+  --danger-strong: #c42f35; /* destructive button bg; white text 5.5:1 */
+  --danger-strong-hover: #a82529;
+  --on-danger: #ffffff;
+  --scrim: rgb(21 23 26 / 0.45);
+  --overlay: rgb(255 255 255 / 0.85); /* map caption chip */
+  --map-grid: #e6e4e0;
+  --marker-fill: #15171a; /* pickup dot, drop pin */
+  --marker-stroke: #ffffff;
+  --marker-hole: #ffffff;
+  color-scheme: light;
+
+  /* status pairs: bg / fg */
+  --status-out-for-delivery-bg: #fff0e8;
+  --status-out-for-delivery-fg: #b83a0a;
+  --status-in-transit-bg: #eaf0ff;
+  --status-in-transit-fg: #2257e6;
+  --status-delivered-bg: #e7f5ec;
+  --status-delivered-fg: #17824a;
+  --status-pending-bg: #fff4db;
+  --status-pending-fg: #8a5a00;
+  --status-failed-bg: #fdecec;
+  --status-failed-fg: #c42f35;
+  --status-cancelled-bg: #efeeeb;
+  --status-cancelled-fg: #5a5e65;
+
+  /* radii */
+  --radius-shell: 28px;
+  --radius-panel: 22px;
+  --radius-well: 16px;
+  --radius-well-lg: 18px;
+  --radius-pill: 999px;
+
+  /* spacing scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  --nav-width: 236px;
+  --font-sans: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+/*
+ * Dark theme. Same design, warm near-black, borders not shadows.
+ * Contrast (WCAG, checked with the relative-luminance formula):
+ *   ink #eceae6 on surface 14.22, on canvas 15.48 | muted #a0a4aa on surface 6.82, subtle 6.15, canvas 7.43
+ *   white on accent-strong #d93d04 4.55, on hover #bf3503 5.64 | on-ink #15171a on ink 14.95
+ *   focus ring #ff6a33 on surface 5.99 (needs 3)
+ *   status pairs (fg on bg): out-for-delivery 7.41, in-transit 7.29, delivered 7.80,
+ *   pending 8.66, failed 7.10, cancelled 6.49
+ */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --canvas: #121314;
+  --surface: #1a1c1e;
+  --subtle: #222528;
+  --ink: #eceae6;
+  --muted: #a0a4aa;
+  --line: #2c3034;
+  --line-strong: #3a3f44;
+  --accent: #ff6a33;
+  --accent-strong: #d93d04;
+  --accent-strong-hover: #bf3503;
+  --on-accent: #ffffff;
+  --on-ink: #15171a;
+  --focus: #ff6a33;
+  --link: #ff6a33; /* #d93d04 is only 3.8:1 on dark surface; this is 6.0:1 */
+  --danger-strong: #c42f35;
+  --danger-strong-hover: #d6393f;
+  --on-danger: #ffffff;
+  --scrim: rgb(0 0 0 / 0.6);
+  --overlay: rgb(26 28 30 / 0.85);
+  --map-grid: #2c3034;
+  --marker-fill: #15171a;
+  --marker-stroke: #eceae6;
+  --marker-hole: #eceae6;
+
+  --status-out-for-delivery-bg: #3a1d10;
+  --status-out-for-delivery-fg: #ff9a6e;
+  --status-in-transit-bg: #14233f;
+  --status-in-transit-fg: #8db0ff;
+  --status-delivered-bg: #13301f;
+  --status-delivered-fg: #6fd39b;
+  --status-pending-bg: #33260a;
+  --status-pending-fg: #f0bf5c;
+  --status-failed-bg: #3a1618;
+  --status-failed-fg: #ff8a8f;
+  --status-cancelled-bg: #26292d;
+  --status-cancelled-fg: #a9adb4;
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.45;
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4, p { margin: 0; }
+  h1, h2, h3, h4 { font-weight: 600; line-height: 1.2; }
+
+  button, input, select, textarea {
+    font: inherit;
+    color: inherit;
+  }
+
+  /* No Tailwind preflight, so clear the browser's button chrome here (shadcn items expect it). */
+  button { cursor: pointer; background-color: transparent; border: 0 solid; }
+  a { color: inherit; }
+  img, svg, canvas { display: block; max-width: 100%; }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+}
+
+.tabular { font-variant-numeric: tabular-nums; }
+body { font-variant-numeric: tabular-nums; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

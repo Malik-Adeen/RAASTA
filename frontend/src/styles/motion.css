@@ -1,0 +1,115 @@
+/*
+ * Motion: tokens and shared keyframes. CSS only, no animation library.
+ *
+ * Rules (see docs/07-ui-spec.md, Motion):
+ * - motion explains a change or confirms an action; it never delays the user
+ * - only transform and opacity move; colour properties may transition on hover
+ * - hover / press 80-140 ms, popovers 140 ms, dialogs and sheets 220 ms, page entrance 220-360 ms
+ * - entrances use `backwards` fill so a collapsed (reduced-motion) animation still ends in the final state
+ * - prefers-reduced-motion: tokens.css collapses every duration; below, the keyframes are redefined
+ *   so nothing moves or scales, opacity only
+ */
+:root {
+  --dur-instant: 80ms;
+  --dur-fast: 140ms;
+  --dur-base: 220ms;
+  --dur-slow: 360ms;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  /* small things only: a map pin, a badge pop */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* list stagger: 35 ms per row, capped at the first 8 (set --i inline on the row) */
+  --stagger: 35ms;
+}
+
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes scale-in { from { opacity: 0; transform: scale(0.96); } }
+@keyframes scale-out { to { opacity: 0; transform: scale(0.96); } }
+@keyframes slide-in-right { from { transform: translateX(100%); } }
+@keyframes slide-out-right { to { transform: translateX(100%); } }
+@keyframes slide-in-left { from { transform: translateX(-100%); } }
+@keyframes slide-out-left { to { transform: translateX(-100%); } }
+@keyframes slide-in-bottom { from { transform: translateY(100%); } }
+@keyframes slide-out-bottom { to { transform: translateY(100%); } }
+/* badge / status change: a small overshoot */
+@keyframes pop { 0% { transform: scale(0.85); } 100% { transform: scale(1); } }
+/* one-time ring behind the current tracking step */
+@keyframes ring-pulse { 0% { opacity: 0; transform: scale(1); } 20% { opacity: 0.55; } 100% { opacity: 0; transform: scale(2.2); } }
+/* connector line filling down the tracking stepper */
+@keyframes grow-y { from { transform: scaleY(0); } }
+/* map pin settling onto its place */
+@keyframes pin-drop { from { opacity: 0; transform: translateY(-10px) scale(0.9); } }
+/* skeleton sweep: a highlight band slides across (transform only) */
+@keyframes shimmer { to { transform: translateX(100%); } }
+
+/* Skeleton shimmer: the band is a pseudo element, so only transform moves. */
+.shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--surface) 55%, transparent), transparent);
+  animation: shimmer 1.4s var(--ease-in-out) infinite;
+}
+
+/* Row / card entrance with stagger: set style={{ '--i': index }} on the element. */
+.enter-rise {
+  animation: rise-in var(--dur-base) var(--ease-out) backwards;
+  animation-delay: calc(min(var(--i, 0), 8) * var(--stagger));
+}
+.enter-fade {
+  animation: fade-in var(--dur-base) var(--ease-out) backwards;
+  animation-delay: calc(min(var(--i, 0), 8) * var(--stagger));
+}
+.enter-pop { animation: pop var(--dur-base) var(--ease-spring) backwards; }
+
+/* Stagger helpers: put `stagger` (rise) or `stagger-fade` (opacity only, for table bodies) on a list; the first
+   8 children enter 35 ms apart, the rest together. Rows that persist across refetches do not replay (keyed). */
+.stagger > *,
+.stagger-fade > * {
+  animation-duration: var(--dur-base);
+  animation-timing-function: var(--ease-out);
+  animation-fill-mode: backwards;
+  animation-delay: calc(var(--i, 0) * var(--stagger));
+}
+.stagger > * { animation-name: rise-in; }
+.stagger-fade > * { animation-name: fade-in; }
+.stagger > :nth-child(2), .stagger-fade > :nth-child(2) { --i: 1; }
+.stagger > :nth-child(3), .stagger-fade > :nth-child(3) { --i: 2; }
+.stagger > :nth-child(4), .stagger-fade > :nth-child(4) { --i: 3; }
+.stagger > :nth-child(5), .stagger-fade > :nth-child(5) { --i: 4; }
+.stagger > :nth-child(6), .stagger-fade > :nth-child(6) { --i: 5; }
+.stagger > :nth-child(7), .stagger-fade > :nth-child(7) { --i: 6; }
+.stagger > :nth-child(8), .stagger-fade > :nth-child(8) { --i: 7; }
+.stagger > :nth-child(n + 9), .stagger-fade > :nth-child(n + 9) { --i: 8; }
+
+@media (prefers-reduced-motion: reduce) {
+  /* entrances keep only the opacity change; nothing moves or scales */
+  @keyframes rise-in { from { opacity: 0; } }
+  @keyframes scale-in { from { opacity: 0; } }
+  @keyframes scale-out { to { opacity: 0; } }
+  @keyframes slide-in-right { from { opacity: 0; } }
+  @keyframes slide-out-right { to { opacity: 0; } }
+  @keyframes slide-in-left { from { opacity: 0; } }
+  @keyframes slide-out-left { to { opacity: 0; } }
+  @keyframes slide-in-bottom { from { opacity: 0; } }
+  @keyframes slide-out-bottom { to { opacity: 0; } }
+  @keyframes pop { from { opacity: 0.6; } }
+  @keyframes ring-pulse { from, to { opacity: 0; } }
+  @keyframes grow-y { from { opacity: 0; } }
+  @keyframes pin-drop { from { opacity: 0; } }
+  .shimmer::after { animation: none; display: none; }
+  /* press feedback and hover nudges do not scale or move */
+  :active { scale: none !important; }
+  /* a stagger delay would only hide content for longer */
+  *, *::before, *::after { animation-delay: 0s !important; }
+  .nudge { translate: none !important; }
+}

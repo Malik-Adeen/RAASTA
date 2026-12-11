@@ -1,0 +1,9 @@
+.env
+.env.*
+!.env.example
+*.ps1
+initdb
+docker-compose.yml
+**/*_test.go
+cmd/seed
+README.md

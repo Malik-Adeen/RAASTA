@@ -1,0 +1,14 @@
+.wrap { display: grid; gap: var(--space-2); }
+.well { transition: border-color var(--dur-fast) var(--ease-out); position: relative; display: block; padding: 0; cursor: zoom-in; width: 100%; overflow: hidden; border-radius: var(--radius-well-lg); background: var(--subtle); border: 1px solid var(--line); }
+.well:hover { border-color: var(--line-strong); }
+.well:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
+.img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity var(--dur-base) var(--ease-out); }
+.img[data-loaded] { opacity: 1; } /* set by onLoad, so the photo fades in instead of popping */
+.caption { margin: 0; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.empty { display: grid; place-items: center; text-align: center; padding: var(--space-4); border-radius: var(--radius-well-lg); background: var(--subtle); border: 1px dashed var(--line-strong); color: var(--muted); font-size: 14px; }
+.capture { display: grid; gap: var(--space-3); }
+.thumbWell { height: 180px; overflow: hidden; border-radius: var(--radius-well-lg); background: var(--subtle); border: 1px solid var(--line); }
+.error { margin: 0; color: var(--status-failed-fg); background: var(--status-failed-bg); padding: var(--space-3); border-radius: var(--radius-well); font-size: 14px; }
+.expand { position: absolute; right: 8px; top: 8px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--overlay); color: var(--ink); border: 1px solid var(--line); opacity: 0; transition: opacity var(--dur-fast) var(--ease-out); }
+.well:hover .expand, .well:focus-visible .expand { opacity: 1; }
+@media (hover: none) { .expand { opacity: 1; } }

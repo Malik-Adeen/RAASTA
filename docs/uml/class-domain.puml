@@ -1,0 +1,119 @@
+@startuml class-domain
+' Raasta - Domain model (entities). Matches docs/05-data-model.md tables.
+!theme plain
+skinparam shadowing false
+skinparam roundCorner 8
+skinparam defaultFontSize 13
+skinparam ArrowColor #555555
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 50
+skinparam ranksep 50
+hide empty members
+' Colour = pattern (same in every Raasta diagram)
+!$STATE = "#EFE6FF"
+!$FACTORY = "#E3F5E6"
+!$ADAPTER = "#FFF2D9"
+!$OBSERVER = "#E1EEFF"
+!$STRATEGY = "#FFE4EA"
+!$SERVICE = "#F3F3F3"
+title Domain model (entities)
+
+class User {
+  +ID: UUID
+  +Name, Email, Phone: string
+  -PasswordHash: string
+  +Role: Role
+}
+enum Role {
+  Customer
+  Dispatcher
+  Rider
+  Admin
+}
+class Rider {
+  +Vehicle: bike | van
+  +Zone: string {home area}
+  +Areas: string[] {covered, includes home}
+  +Active: bool
+  +LastLat, LastLng: float64
+  +Photo: bytea?
+  +Load: int {derived: active orders}
+}
+class RiderArea {
+  +Area: string {gazetteer name}
+}
+class Hub {
+  +Name: string
+  +Lat, Lng: float64
+}
+class Order {
+  +TrackingID: string
+  +Sender, Recipient: Contact
+  +Pickup, Drop: Location
+  +Parcel: ParcelSpec
+  +ServiceType: ServiceType
+  +PaymentType: COD | Prepaid
+  +PricePKR: int
+  +Zone: string
+  +EtaAt: time.Time
+  -DeliveryOTP: string
+  +Status() Status
+}
+class ParcelSpec {
+  +WeightKg: float64
+  +LengthCm, WidthCm, HeightCm: float64
+  +VolumetricKg() float64
+}
+enum ServiceType {
+  Standard
+  SameDay
+  Fragile
+}
+class ProofOfDelivery {
+  +Kind: otp | photo
+  {field} +Stage: pickup | delivery (photo only)
+  +ContentType: string
+  {field} +Data: bytea (photo only)
+  +TakenBy: Rider
+  +VerifiedAt, CreatedAt: time.Time
+}
+class OrderEvent {
+  +Type: string
+  +FromStatus, ToStatus: Status
+  +Payload: jsonb
+  +CreatedAt: time.Time
+}
+class RoutePoint {
+  +Seq: int
+  +Lat, Lng: float64
+}
+class RiderLocation {
+  +Lat, Lng: float64
+  +RecordedAt: time.Time
+}
+class Alert {
+  +Kind: failed | unassigned | delayed | returned
+  +Message: string
+  +Resolved: bool
+}
+class Notification {
+  +Text: string
+  +Read: bool
+}
+
+User --> Role
+User "1" -- "0..1" Rider : is a >
+User "1" -- "*" Order : books >
+Rider "1" *-- "1..*" RiderArea : covers >
+Rider "0..1" -- "*" Order : delivers >
+Order *-- "1" ParcelSpec
+Order --> ServiceType
+Order "*" -- "0..1" Hub : held at >
+Order *-- "0..3" ProofOfDelivery : OTP + pickup/delivery photo
+Order *-- "*" OrderEvent : timeline (audit)
+Order *-- "*" RoutePoint : route
+Rider "1" *-- "*" RiderLocation : pings
+Order -- "*" Alert
+User "1" -- "*" Notification
+@enduml

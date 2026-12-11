@@ -1,0 +1,51 @@
+@startuml class-pattern-strategy
+' Raasta - Strategy (Behavioral) - backend/internal/assignment/
+' Problem: the rider-assignment rule must be switchable at runtime.
+!theme plain
+skinparam shadowing false
+skinparam roundCorner 8
+skinparam defaultFontSize 13
+skinparam ArrowColor #555555
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 50
+skinparam ranksep 50
+hide empty members
+' Colour = pattern (same in every Raasta diagram)
+!$STATE = "#EFE6FF"
+!$FACTORY = "#E3F5E6"
+!$ADAPTER = "#FFF2D9"
+!$OBSERVER = "#E1EEFF"
+!$STRATEGY = "#FFE4EA"
+!$SERVICE = "#F3F3F3"
+title Strategy — rider assignment (assignment/)
+
+class AssignmentService <<Context>> $SERVICE {
+  -strategies: map[string]Strategy
+  +AutoAssign(orderID, strategy string) (riderID, error)
+}
+interface Strategy <<Strategy>> $STRATEGY {
+  +Name() string
+  +Pick(o *Order, riders []Rider) (*Rider, error)
+}
+class NearestStrategy $STRATEGY {
+  -geo: geo.Provider
+}
+class LeastLoadedStrategy $STRATEGY
+class ZoneStrategy $STRATEGY
+
+note bottom of NearestStrategy : nearest.go\nshortest distance to pickup
+note bottom of LeastLoadedStrategy : leastloaded.go\nlowest Load (derived count of active orders)
+note bottom of ZoneStrategy : zone.go\nrider.Areas contain order zone,\nleast loaded first
+
+AssignmentService o-- "3" Strategy
+Strategy <|.. NearestStrategy
+Strategy <|.. LeastLoadedStrategy
+Strategy <|.. ZoneStrategy
+
+note right of AssignmentService
+  The dispatcher picks the strategy in
+  the UI: POST /orders/{id}/auto-assign
+  {strategy: "nearest"}
+end note
+@enduml

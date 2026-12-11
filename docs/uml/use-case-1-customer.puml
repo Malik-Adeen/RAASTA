@@ -1,0 +1,56 @@
+@startuml use-case-1-customer
+' Raasta - Use Case diagram, part 1 of 4 (Customer). FR numbers in labels; only implemented use cases.
+!theme plain
+skinparam shadowing false
+skinparam roundCorner 8
+skinparam defaultFontSize 13
+skinparam ArrowColor #555555
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 50
+skinparam ranksep 50
+hide empty members
+' Colour = pattern (same in every Raasta diagram)
+!$STATE = "#EFE6FF"
+!$FACTORY = "#E3F5E6"
+!$ADAPTER = "#FFF2D9"
+!$OBSERVER = "#E1EEFF"
+!$STRATEGY = "#FFE4EA"
+!$SERVICE = "#F3F3F3"
+title Use cases 1/4 — Customer
+left to right direction
+skinparam usecase {
+  BackgroundColor #FFFFFF
+}
+legend bottom
+  Every use case shown is implemented in the prototype (FR numbers: docs/01-requirements.md)
+endlegend
+actor Customer
+actor "Google Maps" as GMaps <<external>>
+rectangle "Raasta" {
+  usecase "Register / log in\nFR1" as C1
+  usecase "Get price quote\nFR3" as C2
+  usecase "Book parcel\nFR2" as C3
+  usecase "Pin address on map\n(street search)\nFR2" as C9
+  usecase "Track parcel by tracking ID\n(public, live map, ETA,\nparcel photos)\nFR4, FR9" as C4
+  usecase "See rider photo\n(first name, vehicle, photo\nwhile parcel is with rider)\nFR4" as C12
+  usecase "View my parcels\nFR19" as C5
+  usecase "See delivery code again\nFR19" as C10
+  usecase "Cancel parcel\n(before pickup)\nFR19" as C11
+  usecase "Receive notifications\n(bell, live toast; email stub)\nFR13" as C6
+  usecase "Reschedule failed delivery\nFR11" as C7
+}
+Customer -- C1
+Customer -- C3
+Customer -- C4
+Customer -- C5
+Customer -- C6
+C4 ..> C12 : <<include>>
+C3 ..> C2 : <<include>>
+C3 ..> C9 : <<include>>
+C5 <.. C10 : <<extend>>
+C5 <.. C11 : <<extend>>
+C5 <.. C7 : <<extend>>
+C9 -- GMaps
+C4 -- GMaps
+@enduml

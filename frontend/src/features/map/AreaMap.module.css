@@ -1,0 +1,96 @@
+.root {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: var(--subtle);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-well-lg);
+}
+
+.svg { display: block; width: 100%; height: 100%; }
+.grid { stroke: var(--map-grid); }
+
+.column { display: flex; flex-direction: column; }
+.stage { position: relative; flex: 1; min-height: 0; }
+.stage > .svg { position: absolute; inset: 0; }
+.captionBar { flex: none; margin: 0; padding: 6px 12px; font-size: 12px; line-height: 1.4; color: var(--muted); background: var(--surface); border-top: 1px solid var(--line); }
+
+/* Google marker: a count badge, coloured by coverage, with the name underneath. */
+.markerWrap { animation: pin-drop var(--dur-slow) var(--ease-spring) backwards; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
+.marker {
+  display: grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  border: 2px solid var(--marker-stroke);
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.covered { background: var(--accent-strong); color: var(--on-accent); }
+.uncovered { background: var(--status-cancelled-bg); color: var(--status-cancelled-fg); border-color: var(--status-cancelled-fg); }
+.urgent { background: var(--status-failed-bg); color: var(--status-failed-fg); border-color: var(--status-failed-fg); }
+.selected { outline: 3px solid var(--ink); outline-offset: 2px; }
+.label {
+  padding: 1px 7px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--overlay);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+}
+.labelOn { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
+
+/* SVG fallback marker */
+.svgMarker { cursor: pointer; }
+.svgMarker:focus-visible { outline: none; }
+.svgMarker:focus-visible .dot { stroke: var(--ink); stroke-width: 3; }
+.dot { stroke: var(--marker-stroke); stroke-width: 2; }
+.dot_covered { fill: var(--accent-strong); }
+.dot_uncovered { fill: var(--status-cancelled-bg); stroke: var(--status-cancelled-fg); }
+.dot_urgent { fill: var(--status-failed-bg); stroke: var(--status-failed-fg); }
+.dotOn { stroke: var(--ink); stroke-width: 3; }
+.dotText { font-size: 12px; font-weight: 700; pointer-events: none; fill: var(--ink); }
+.dotText_covered { fill: var(--on-accent); }
+.dotText_uncovered { fill: var(--status-cancelled-fg); }
+.dotText_urgent { fill: var(--status-failed-fg); }
+.svgLabel { font-size: 11px; font-weight: 600; fill: var(--muted); pointer-events: none; paint-order: stroke; stroke: var(--subtle); stroke-width: 3px; }
+.svgLabelOn { fill: var(--ink); }
+
+/* Legend */
+.legend {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 8px 12px;
+  list-style: none;
+  font-size: 12px;
+  color: var(--ink);
+  background: var(--overlay);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-well);
+  pointer-events: none;
+}
+.legend { animation: fade-in var(--dur-base) var(--ease-out) backwards; }
+.legend li { display: flex; align-items: center; gap: 8px; }
+.legendDot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid transparent; }
+.lg_covered { background: var(--accent-strong); }
+.lg_uncovered { background: var(--status-cancelled-bg); border-color: var(--status-cancelled-fg); }
+.lg_urgent { background: var(--status-failed-bg); border-color: var(--status-failed-fg); }
+.lg_free { background: var(--status-delivered-fg); }
+.lg_busy { background: var(--accent-strong); }
+.lg_offline { background: var(--status-cancelled-fg); opacity: 0.6; }
+.ring_free { fill: var(--status-delivered-bg); stroke: var(--status-delivered-fg); stroke-width: 3; }
+.ring_busy { fill: var(--status-out-for-delivery-bg); stroke: var(--accent-strong); stroke-width: 3; }
+.ring_offline { fill: var(--status-cancelled-bg); stroke: var(--status-cancelled-fg); stroke-width: 3; }

@@ -1,0 +1,88 @@
+@startuml class-pattern-state
+' Raasta - State (Behavioral) - backend/internal/order/state.go
+' Problem: allowed actions depend on status; illegal jumps must be impossible.
+!theme plain
+skinparam shadowing false
+skinparam roundCorner 8
+skinparam defaultFontSize 13
+skinparam ArrowColor #555555
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 50
+skinparam ranksep 50
+hide empty members
+' Colour = pattern (same in every Raasta diagram)
+!$STATE = "#EFE6FF"
+!$FACTORY = "#E3F5E6"
+!$ADAPTER = "#FFF2D9"
+!$OBSERVER = "#E1EEFF"
+!$STRATEGY = "#FFE4EA"
+!$SERVICE = "#F3F3F3"
+title State — parcel lifecycle (order/state.go)
+
+class OrderService <<Client>> $SERVICE {
+  +Assign(ctx, orderID, riderID, strategy) (*Order, error)
+  +Transition(ctx, orderID, t TransitionRequest) (*Order, error)
+}
+class Order <<Context>> $STATE {
+  -state: OrderState
+  +Status() Status
+  +SetState(s OrderState)
+}
+interface OrderState <<State>> $STATE {
+  +Status() Status
+  +ReceiveAtHub(o) (OrderState, error)
+  +Assign(o, riderID) (OrderState, error)
+  +PickUp(o) (OrderState, error)
+  +Depart(o) (OrderState, error)
+  +OutForDelivery(o) (OrderState, error)
+  +Deliver(o, otp) (OrderState, error)
+  +Fail(o, reason) (OrderState, error)
+  +Reschedule(o) (OrderState, error)
+  +Return(o) (OrderState, error)
+  +Cancel(o) (OrderState, error)
+}
+abstract class baseState $STATE
+note right of baseState
+  Every method returns
+  ErrIllegalTransition.
+  Each concrete state overrides
+  only the actions it allows.
+  StateFor(status) rebuilds the
+  state when an order is loaded.
+end note
+
+together {
+  class BookedState $STATE
+  class AtHubState $STATE
+  class AssignedState $STATE
+  class PickedUpState $STATE
+}
+together {
+  class InTransitState $STATE
+  class OutForDeliveryState $STATE
+  class DeliveredState $STATE
+  class FailedState $STATE
+}
+together {
+  class RescheduledState $STATE
+  class ReturnedToSenderState $STATE
+  class CancelledState $STATE
+}
+
+OrderService --> Order
+Order o-- "1" OrderState : current
+OrderState <|.. baseState
+baseState <|-- BookedState
+baseState <|-- AtHubState
+baseState <|-- AssignedState
+baseState <|-- PickedUpState
+baseState <|--- InTransitState
+baseState <|--- OutForDeliveryState
+baseState <|--- DeliveredState
+baseState <|--- FailedState
+baseState <|---- RescheduledState
+baseState <|---- ReturnedToSenderState
+baseState <|---- CancelledState
+' wrap the 11 states into three rows so the diagram fits a page
+@enduml

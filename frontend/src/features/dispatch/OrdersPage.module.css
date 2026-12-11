@@ -1,0 +1,10 @@
+.layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); align-items: start; }
+.withDetail { grid-template-columns: minmax(0, 1fr) 420px; }
+.table { min-width: 0; }
+.detail { --card-max: calc(100dvh - 2 * var(--space-4) - 2 * var(--space-5) - 72px); position: sticky; top: 0; height: var(--card-max); display: flex; min-height: 0; }
+.detail > * { flex: 1; }
+
+@media (max-width: 1100px) {
+  .withDetail { grid-template-columns: minmax(0, 1fr); }
+  .detail { --card-max: min(720px, 85dvh); position: static; }
+}

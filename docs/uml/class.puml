@@ -1,0 +1,95 @@
+@startuml class
+' Raasta - Class diagram OVERVIEW (Go backend, backend/internal/*)
+' Members are shown in the focused diagrams:
+'   class-domain.puml, class-pattern-{state,factory,adapter,strategy,observer}.puml
+' Colour = design pattern (see legend). Layered: handlers -> services -> bus -> subscribers.
+!theme plain
+skinparam shadowing false
+skinparam roundCorner 8
+skinparam defaultFontSize 13
+skinparam ArrowColor #555555
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 50
+skinparam ranksep 50
+hide empty members
+' Colour = pattern (same in every Raasta diagram)
+!$STATE = "#EFE6FF"
+!$FACTORY = "#E3F5E6"
+!$ADAPTER = "#FFF2D9"
+!$OBSERVER = "#E1EEFF"
+!$STRATEGY = "#FFE4EA"
+!$SERVICE = "#F3F3F3"
+skinparam linetype ortho
+title Raasta backend — class overview
+left to right direction
+hide members
+
+package "http" {
+  class Handlers <<auth, orders, riders, dashboard>> $SERVICE
+}
+
+package "services" {
+  class AuthService $SERVICE
+  class OrderService $SERVICE
+  class AssignmentService $SERVICE
+  class PricingService $SERVICE
+  class RiderService $SERVICE
+  class "admin.ReportService\n(KPIs, daily report)" as Admin $SERVICE
+}
+
+package "patterns" {
+  interface OrderState <<State>> $STATE
+  abstract class PricingFactory <<Factory Method>> $FACTORY
+  interface Strategy <<Strategy>> $STRATEGY
+  interface "geo.Provider" as Provider <<Adapter>> $ADAPTER
+  class "events.Bus" as Bus <<Observer>> $OBSERVER
+}
+
+package "subscribers" {
+  class "ws.Hub" as WSHub $OBSERVER
+  class AlertService $OBSERVER
+  class ETAService $OBSERVER
+  class NotificationService $OBSERVER
+  class AuditLog $OBSERVER
+}
+
+class "store" as Store <<PostgreSQL repositories>> $SERVICE
+
+Handlers --> AuthService
+Handlers --> OrderService
+Handlers --> AssignmentService
+Handlers --> RiderService
+Handlers --> Admin
+
+OrderService --> OrderState
+OrderService --> PricingService
+PricingService --> PricingFactory
+PricingService --> Provider
+AssignmentService --> Strategy
+AssignmentService --> OrderService
+OrderService --> Provider
+OrderService --> Bus
+RiderService --> Bus
+
+Bus --> WSHub
+Bus --> AlertService
+Bus --> ETAService
+Bus --> NotificationService
+Bus --> AuditLog
+
+OrderService ..> Store
+RiderService ..> Store
+AuditLog ..> Store
+NotificationService ..> Store
+
+legend right
+  |= Colour |= Pattern |
+  |<$STATE> | State |
+  |<$FACTORY> | Factory Method |
+  |<$ADAPTER> | Adapter |
+  |<$OBSERVER> | Observer (event bus) |
+  |<$STRATEGY> | Strategy |
+  |<$SERVICE> | Service / handler |
+endlegend
+@enduml

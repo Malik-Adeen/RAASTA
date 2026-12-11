@@ -1,0 +1,31 @@
+# Secrets never leave this machine (backend/.env, frontend/.env.local, ...)
+.env
+.env.*
+!.env.example
+*.local
+*.pem
+*.key
+.claude/settings.local.json
+
+# Dependencies and build output
+node_modules/
+dist/
+dist-ssr/
+backend/bin/
+*.exe
+coverage/
+scratch/
+*.log
+.DS_Store
+
+# Raw source art (copied into loadtest/fixtures and backend/cmd/seed/photos already)
+Generated-Images/
+loadtest/fixtures/grids/
+
+# Load test run output and data volumes (Grafana/InfluxDB keep data in Docker volumes)
+loadtest/results/
+loadtest/data/
+
+# Duplicates: report lives in docs/report/, report uses PNG renders only
+docs/Raasta-Report.docx
+docs/uml/rendered/*.svg

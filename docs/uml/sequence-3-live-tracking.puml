@@ -1,0 +1,64 @@
+@startuml sequence-3-live-tracking
+' Raasta - Sequence 3/3: Live tracking (FR4, FR9)
+' Rider pings come from the phone browser, or from k6 during demos.
+!theme plain
+skinparam shadowing false
+skinparam roundCorner 8
+skinparam defaultFontSize 13
+skinparam ArrowColor #555555
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 50
+skinparam ranksep 50
+hide empty members
+' Colour = pattern (same in every Raasta diagram)
+!$STATE = "#EFE6FF"
+!$FACTORY = "#E3F5E6"
+!$ADAPTER = "#FFF2D9"
+!$OBSERVER = "#E1EEFF"
+!$STRATEGY = "#FFE4EA"
+!$SERVICE = "#F3F3F3"
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam sequenceGroupBodyBackGroundColor transparent
+hide footbox
+autonumber
+title 3/3 — Live tracking
+
+actor Customer
+participant "Tracking page" as UI
+actor Rider
+participant "API\nhandlers" as H
+participant RiderService as RS
+participant "events.Bus\n<<Observer>>" as BUS $OBSERVER
+participant ETAService as ETA $OBSERVER
+participant "geo.Provider\n<<Adapter>>" as GEO $ADAPTER
+participant "ws.Hub" as WS $OBSERVER
+database PostgreSQL as DB
+
+Customer -> UI : open /track/PK-26-xxxxx
+UI -> H : GET /track/{trackingId}
+H -> DB : OrderService.Track():\norder, timeline, route
+H --> UI : status, timeline, ETA, route
+UI -> WS : connect /ws?trackingId=…
+
+loop every few seconds while parcel is active
+  Rider -> H : POST /riders/me/location {lat, lng}
+  H -> RS : UpdateLocation(...)
+  RS -> DB : save location
+  RS -> BUS : Publish(rider.location)
+  H --> Rider : 204
+  par
+    BUS ->> WS : rider.location
+    WS ->> UI : move rider marker
+  else
+    BUS ->> ETA : rider.location
+    ETA -> GEO : Route(riderPos, drop)
+    ETA -> DB : save eta_at
+    ETA -> BUS : Publish(order.eta_changed)
+    BUS ->> WS : order.eta_changed
+    WS ->> UI : update ETA
+  end
+end
+note over UI : Map and ETA update\nwithout a page refresh.\nDispatcher map gets the\nsame WebSocket messages.
+@enduml

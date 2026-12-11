@@ -1,0 +1,61 @@
+@startuml use-case-3-dispatcher
+' Raasta - Use Case diagram, part 3 of 4 (Dispatcher). FR numbers in labels; only implemented use cases.
+!theme plain
+skinparam shadowing false
+skinparam roundCorner 8
+skinparam defaultFontSize 13
+skinparam ArrowColor #555555
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 50
+skinparam ranksep 50
+hide empty members
+' Colour = pattern (same in every Raasta diagram)
+!$STATE = "#EFE6FF"
+!$FACTORY = "#E3F5E6"
+!$ADAPTER = "#FFF2D9"
+!$OBSERVER = "#E1EEFF"
+!$STRATEGY = "#FFE4EA"
+!$SERVICE = "#F3F3F3"
+title Use cases 3/4 — Dispatcher
+left to right direction
+skinparam usecase {
+  BackgroundColor #FFFFFF
+}
+legend bottom
+  Every use case shown is implemented in the prototype (FR numbers: docs/01-requirements.md)
+endlegend
+actor Dispatcher
+actor "Google Maps" as GMaps <<external>>
+rectangle "Raasta" {
+  usecase "Log in\nFR1" as D0
+  usecase "View KPIs and alerts\nFR12" as D1
+  usecase "Search / filter orders\nFR5" as D2
+  usecase "View order detail + timeline\nFR15" as D3
+  usecase "View live map\nFR9" as D11
+  usecase "Assign / reassign rider\nFR6" as D4
+  usecase "Auto-assign rider\n(nearest, least loaded, zone)\nFR7" as D5
+  usecase "Receive at hub / cancel\nFR8" as D6
+  usecase "Reschedule or return\nfailed parcel\nFR11" as D7
+  usecase "Create order\n(same as Book parcel)\nFR2" as D8
+  usecase "View area coverage\nFR16" as D9
+  usecase "Watch riders on live map\nFR16" as D12
+  usecase "View daily report\nFR18" as D13
+}
+Dispatcher -- D0
+Dispatcher -- D1
+Dispatcher -- D2
+Dispatcher -- D3
+Dispatcher -- D4
+Dispatcher -- D5
+Dispatcher -- D6
+Dispatcher -- D7
+Dispatcher -- D8
+Dispatcher -- D9
+Dispatcher -- D12
+Dispatcher -- D13
+D3 ..> D11 : <<include>>
+D11 -- GMaps
+D9 -- GMaps
+D12 -- GMaps
+@enduml

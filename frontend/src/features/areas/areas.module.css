@@ -1,0 +1,55 @@
+/* chips */
+.chipList > li { animation: pop var(--dur-base) var(--ease-spring) backwards; }
+.chipList { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.homeTag { font-size: 11px; font-weight: 600; color: var(--link); }
+.none { margin: 0; color: var(--muted); font-size: 13px; }
+.error { margin: 0; padding: var(--space-3); color: var(--status-failed-fg); background: var(--status-failed-bg); border-radius: var(--radius-well); font-size: 14px; }
+
+/* picker */
+.picker { min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.pickerCount { margin-left: var(--space-2); font-weight: 400; color: var(--muted); font-size: 13px; }
+.dialogForm { display: flex; flex-direction: column; gap: var(--space-4); }
+.dialogNote { margin: 0; color: var(--muted); font-size: 14px; }
+
+/* page */
+.pageHead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
+.summary { margin: 0; color: var(--muted); font-variant-numeric: tabular-nums; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-4); align-items: start; }
+.layout > :nth-child(2) { --i: 1; }
+@media (max-width: 1100px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+.right { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; position: sticky; top: var(--space-4); }
+@media (max-width: 1100px) { .right { position: static; order: -1; } }
+.mapBar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.mapSkel { height: 420px; border-radius: var(--radius-well-lg); }
+.skelRows { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); }
+
+.table { width: 100%; min-width: 560px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.table th, .table td { padding: var(--space-3) var(--space-4); text-align: left; border-bottom: 1px solid var(--line); font-weight: 400; vertical-align: middle; }
+.table thead th { font-size: 13px; font-weight: 500; color: var(--muted); background: var(--subtle); white-space: nowrap; }
+.table tbody tr:last-child td, .table tbody tr:last-child th { border-bottom: 0; }
+.table .num { text-align: right; }
+.areaName { font-weight: 600; max-width: 180px; }
+.row { cursor: pointer; transition: background-color var(--dur-fast) var(--ease-out); }
+.row:hover { background: var(--subtle); }
+.row:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: -2px; }
+.rowOn, .rowOn:hover { background: var(--status-out-for-delivery-bg); }
+.rowUrgent .areaName { color: var(--status-failed-fg); }
+.avatars { display: inline-flex; align-items: center; }
+.avatars > * + * { margin-left: -8px; }
+.avatars :global(span) { box-shadow: 0 0 0 2px var(--surface); }
+.more { margin-left: var(--space-2); font-size: 13px; color: var(--muted); }
+.errorBox { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); padding: var(--space-4); color: var(--status-failed-fg); background: var(--status-failed-bg); border-radius: var(--radius-well); margin: var(--space-4); }
+
+/* selected area */
+.sel { display: flex; flex-direction: column; gap: var(--space-3); }
+.selHead { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
+.selTitle { margin: 0; font-size: 16px; }
+.selStats { margin: 0; color: var(--muted); font-size: 13px; }
+.riderList { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.riderRow { display: flex; align-items: center; gap: var(--space-3); min-height: 44px; padding: var(--space-2) var(--space-3); background: var(--subtle); border-radius: var(--radius-well); }
+.riderLink { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--space-3); color: inherit; text-decoration: none; border-radius: var(--radius-well); }
+.riderLink:hover .riderName { text-decoration: underline; }
+.riderLink:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
+.riderName { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.addRow { display: flex; gap: var(--space-2); align-items: flex-start; }
+.select { flex: 1; min-width: 0; }

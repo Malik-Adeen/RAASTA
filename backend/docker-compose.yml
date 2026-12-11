@@ -1,0 +1,41 @@
+# Local dev:   docker compose up -d db          (Postgres only; run the API with dev.ps1)
+# Full stack:  docker compose --profile app up -d --build
+#              (Postgres + the API image on http://localhost:8081, same image as Azure)
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: raasta
+      POSTGRES_USER: raasta
+      POSTGRES_PASSWORD: raasta
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U raasta -d raasta"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    profiles: ["app"]
+    build: .
+    image: raasta-api:local
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8081:8080"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgres://raasta:raasta@db:5432/raasta?sslmode=disable
+      ALLOWED_ORIGINS: http://localhost:5173,http://localhost:4173
+      GOMEMLIMIT: 900MiB
+    restart: unless-stopped
+
+volumes:
+  pgdata:

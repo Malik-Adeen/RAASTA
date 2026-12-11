@@ -1,0 +1,72 @@
+@startuml class-pattern-observer
+' Raasta - Observer (Behavioral) - backend/internal/events/bus.go
+' Problem: many parts react to the same change without the publisher knowing them.
+!theme plain
+skinparam shadowing false
+skinparam roundCorner 8
+skinparam defaultFontSize 13
+skinparam ArrowColor #555555
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 50
+skinparam ranksep 50
+hide empty members
+' Colour = pattern (same in every Raasta diagram)
+!$STATE = "#EFE6FF"
+!$FACTORY = "#E3F5E6"
+!$ADAPTER = "#FFF2D9"
+!$OBSERVER = "#E1EEFF"
+!$STRATEGY = "#FFE4EA"
+!$SERVICE = "#F3F3F3"
+title Observer — event bus (events/bus.go)
+left to right direction
+
+package "Publishers" {
+  class OrderService $SERVICE
+  class RiderService $SERVICE
+}
+
+class Bus <<Subject>> $OBSERVER {
+  -subs: map[EventType][]*subscriber
+  {each subscriber: own channel + goroutine}
+  +Subscribe(topic EventType, h Handler)
+  +Publish(e Event)
+}
+class Event $OBSERVER {
+  +Type: EventType
+  +OrderID: UUID
+  +Payload: any
+  +TS: time.Time
+}
+interface Handler <<Observer>> $OBSERVER {
+  +Handle(e Event)
+}
+
+package "Subscribers (ConcreteObservers)" {
+  class "ws.Hub" as WSHub $OBSERVER
+  class AlertService $OBSERVER
+  class ETAService $OBSERVER
+  class NotificationService $OBSERVER
+  class AuditLog $OBSERVER
+}
+
+OrderService --> Bus : Publish
+RiderService --> Bus : Publish
+Bus o-- "*" Handler
+Bus ..> Event
+Handler <|.. WSHub
+Handler <|.. AlertService
+Handler <|.. ETAService
+Handler <|.. NotificationService
+Handler <|.. AuditLog
+
+note "AlertService, ETAService and NotificationService also publish\n(alert.raised, alert.resolved, order.eta_changed,\nnotification.created). notification.created goes to WSHub only\n(delivered to the addressed user's socket; not audited)." as N2
+
+note bottom of Event
+  Types: order.created, order.assigned,
+  order.status_changed, rider.location,
+  order.eta_changed, order.photo_added,
+  rider.photo_updated, rider.areas_changed, alert.raised,
+  alert.resolved, notification.created
+end note
+@enduml

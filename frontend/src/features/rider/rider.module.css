@@ -1,0 +1,101 @@
+/* Rider app shell, task list, history, profile. Task page: task.module.css. */
+.shell { min-height: 100dvh; display: flex; flex-direction: column; }
+
+/* top bar */
+.topBar {
+  position: sticky; top: 0; z-index: 20;
+  background: var(--surface); border-bottom: 1px solid var(--line-strong);
+  padding-top: env(safe-area-inset-top);
+}
+.topInner { max-width: 560px; margin: 0 auto; min-height: 56px; padding: var(--space-2) var(--space-4); display: flex; align-items: center; gap: var(--space-3); }
+.who { margin: 0; flex: 1; min-width: 0; display: grid; line-height: 1.25; }
+.whoName { font-weight: 600; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.liveRow { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.offlinePill, .queueChip { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; height: 28px; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; border: 0; }
+.offlinePill { background: var(--status-failed-bg); color: var(--status-failed-fg); }
+.queueChip { background: var(--status-pending-bg); color: var(--status-pending-fg); cursor: pointer; }
+.queueChip:disabled { cursor: default; }
+@media (pointer: coarse) { .queueChip { height: 44px; } }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--status-cancelled-fg); transition: background-color var(--dur-base) var(--ease-out); }
+.dot.open { background: var(--status-delivered-fg); }
+.dot.connecting { background: var(--status-pending-fg); }
+.dot.closed { background: var(--status-failed-fg); }
+
+/* page area; the bottom padding keeps the last card clear of the fixed tab bar */
+.main { flex: 1; width: 100%; max-width: 560px; margin: 0 auto; padding: var(--space-4) var(--space-4) calc(88px + env(safe-area-inset-bottom)); }
+.mainTask { padding-bottom: var(--space-4); }
+.skeletonPage { display: grid; gap: var(--space-3); align-content: start; }
+
+/* bottom tab bar */
+.tabBar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+  background: var(--surface); border-top: 1px solid var(--line-strong);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.tabInner { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); }
+.tab {
+  min-height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  font-size: 12px; font-weight: 600; color: var(--muted); text-decoration: none;
+  transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+}
+.tab:hover { background: var(--subtle); }
+.tab:active .tabIcon { scale: 0.92; }
+.tabActive { color: var(--link); }
+.tabIcon { position: relative; display: grid; place-items: center; transition: scale var(--dur-fast) var(--ease-out); }
+.badge {
+  position: absolute; top: -6px; left: 60%; min-width: 18px; height: 18px; padding: 0 5px; border-radius: var(--radius-pill);
+  background: var(--accent-strong); color: var(--on-accent); font-size: 11px; font-weight: 700; line-height: 18px; text-align: center;
+}
+
+/* pages */
+.page { display: grid; gap: var(--space-4); align-content: start; animation: fade-in var(--dur-base) var(--ease-out) backwards; }
+.h1 { font-size: 26px; margin: 0; }
+.h2 { font-size: 15px; font-weight: 600; margin: 0 0 var(--space-2); display: flex; align-items: center; gap: var(--space-2); }
+.count { font-size: 12px; font-weight: 600; color: var(--muted); background: var(--subtle); border-radius: var(--radius-pill); padding: 1px 8px; }
+.note { font-size: 13px; color: var(--muted); }
+.errorNote { margin: 0; font-size: 13px; color: var(--status-failed-fg); }
+.errorBox { animation: fade-in var(--dur-base) var(--ease-out) backwards; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); background: var(--status-failed-bg); color: var(--status-failed-fg); padding: var(--space-3) var(--space-4); border-radius: var(--radius-well); }
+
+/* stats strip: fixed height so the numbers arriving do not move anything */
+.stats { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+.stat { margin: 0; min-height: 72px; padding: var(--space-3); display: flex; flex-direction: column-reverse; justify-content: center; gap: 2px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-well); }
+.statValue { margin: 0; font-size: 20px; font-weight: 600; line-height: 28px; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.statLabel { font-size: 12px; color: var(--muted); }
+
+/* location sharing */
+.share { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-panel); padding: var(--space-3) var(--space-4); display: grid; gap: var(--space-2); }
+.shareRow { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 48px; }
+.shareLabel { display: grid; gap: 2px; cursor: pointer; flex: 1; min-width: 0; }
+.shareTitle { font-weight: 600; }
+
+/* task / history cards */
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+.cardItem { display: grid; gap: var(--space-2); }
+.card {
+  display: grid; gap: var(--space-2); min-height: 48px; padding: var(--space-4);
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-panel);
+  color: inherit; text-decoration: none;
+  transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out), scale var(--dur-fast) var(--ease-out);
+}
+.card:hover { border-color: var(--line-strong); background: var(--subtle); }
+.card:active { scale: 0.985; }
+.cardTop { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); }
+.tracking { font-weight: 600; font-size: 16px; }
+.route { display: flex; align-items: center; gap: var(--space-2); font-size: 15px; font-weight: 500; flex-wrap: wrap; }
+.arrow { color: var(--muted); flex-shrink: 0; }
+.meta { color: var(--muted); font-size: 13px; }
+.next { font-size: 13px; color: var(--muted); }
+.next strong { color: var(--link); font-weight: 600; }
+.cardActions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+.actBtn { min-height: 48px; }
+
+/* profile */
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-panel); padding: var(--space-4); display: grid; gap: var(--space-4); }
+.panel .h2 { margin: 0; }
+.profileHead { display: flex; align-items: center; gap: var(--space-4); }
+.profileName { min-width: 0; display: grid; gap: 2px; }
+.bigName { margin: 0; font-size: 20px; font-weight: 600; }
+.facts { margin: 0; display: grid; gap: var(--space-3); }
+.facts dt { font-size: 13px; color: var(--muted); }
+.facts dd { margin: 2px 0 0; font-size: 15px; }
+.inlineLink { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; color: var(--link); font-weight: 600; text-decoration: none; }

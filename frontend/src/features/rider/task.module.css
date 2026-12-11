@@ -1,0 +1,71 @@
+/* Task page. */
+.page { display: grid; gap: var(--space-3); align-content: start; animation: fade-in var(--dur-base) var(--ease-out) backwards; }
+.pageWithBar { padding-bottom: var(--space-2); }
+
+.head { display: flex; align-items: center; gap: var(--space-3); }
+.backBtn { width: 44px; height: 44px; flex-shrink: 0; }
+.headText { flex: 1; min-width: 0; }
+.h1 { font-size: 20px; margin: 0; overflow: hidden; text-overflow: ellipsis; }
+.h2 { font-size: 15px; font-weight: 600; margin: 0; }
+.sub { margin: 0; font-size: 13px; color: var(--muted); }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-panel); padding: var(--space-4); display: grid; gap: var(--space-3); }
+.errorBox { background: var(--status-failed-bg); color: var(--status-failed-fg); padding: var(--space-3) var(--space-4); border-radius: var(--radius-well); }
+.failNote { margin: 0; padding: var(--space-3); border-radius: var(--radius-well); background: var(--status-failed-bg); color: var(--status-failed-fg); font-size: 14px; }
+
+/* step tracker: 5 columns, a line runs behind the dots */
+.tracker { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.step { position: relative; display: grid; justify-items: center; gap: 6px; text-align: center; color: var(--muted); }
+.step::before { content: ''; position: absolute; top: 13px; right: 50%; width: 100%; height: 2px; background: var(--line-strong); }
+.step:first-child::before { display: none; }
+.stepDot { position: relative; z-index: 1; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 600; background: var(--surface); border: 2px solid var(--line-strong); }
+.stepLabel { font-size: 11px; line-height: 1.2; font-weight: 500; }
+.done { color: var(--ink); }
+.done::before { background: var(--status-delivered-fg); }
+.done .stepDot { background: var(--status-delivered-fg); border-color: var(--status-delivered-fg); color: var(--surface); }
+.current { color: var(--ink); }
+.current::before { background: var(--status-delivered-fg); }
+.current .stepDot { border-color: var(--accent-strong); color: var(--link); }
+.current .stepLabel { font-weight: 700; }
+
+/* details */
+.facts { margin: 0; display: grid; gap: var(--space-3); }
+.facts dt { font-size: 13px; color: var(--muted); }
+.facts dd { margin: 2px 0 0; font-size: 15px; display: grid; gap: 2px; }
+.person { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); color: var(--muted); font-size: 14px; }
+.call { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; color: var(--link); font-weight: 600; text-decoration: none; }
+
+/* photos: fixed 4:3 wells, so a photo arriving never moves the page */
+.slots { display: grid; gap: var(--space-4); }
+.slot { display: grid; gap: var(--space-2); }
+.slotHead { display: flex; align-items: center; justify-content: space-between; min-height: 24px; }
+.slotTitle { margin: 0; font-size: 14px; font-weight: 600; }
+.saved { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; color: var(--status-delivered-fg); }
+.well { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--radius-well-lg); background: var(--subtle); border: 1px solid var(--line); }
+.well[data-disabled] { border-style: dashed; }
+.thumbBtn { position: absolute; inset: 0; width: 100%; padding: 0; cursor: zoom-in; }
+.thumbBtn:focus-visible { outline-offset: -2px; }
+.thumb { width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity var(--dur-base) var(--ease-out); }
+.thumb[data-loaded] { opacity: 1; }
+.expand { position: absolute; right: 8px; top: 8px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--overlay); color: var(--ink); border: 1px solid var(--line); }
+.empty { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: var(--space-2); padding: var(--space-4); text-align: center; color: var(--muted); font-size: 14px; }
+.empty p { margin: 0; }
+.uploading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: var(--space-2); background: var(--overlay); color: var(--ink); font-size: 14px; font-weight: 600; animation: fade-in var(--dur-fast) var(--ease-out) backwards; }
+.taken { margin: 0; font-size: 13px; color: var(--muted); }
+.slotActions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+.slotActions > :global(span) { display: flex; }
+.slotActions button { width: 100%; }
+.error { margin: 0; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); animation: fade-in var(--dur-base) var(--ease-out) backwards; color: var(--status-failed-fg); background: var(--status-failed-bg); padding: var(--space-3); border-radius: var(--radius-well); font-size: 14px; }
+
+.otp input { width: 100%; min-width: 0; font-size: 28px; letter-spacing: 0.4em; text-align: center; min-height: 56px; }
+
+/* sticky action bar */
+.bar { position: sticky; bottom: 0; z-index: 10; margin: 0 calc(-1 * var(--space-4)); padding: var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom)); background: var(--canvas); border-top: 1px solid var(--line-strong); }
+.barInner { max-width: 560px; margin: 0 auto; display: grid; gap: var(--space-2); }
+
+/* fail sheet */
+.sheetStack { display: grid; gap: var(--space-4); }
+.reasons { border: 0; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.reason { display: flex; align-items: center; gap: var(--space-3); min-height: 48px; padding: 0 var(--space-4); border: 1px solid var(--line-strong); border-radius: var(--radius-well); cursor: pointer; transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out); }
+.reason:has(input:checked) { border-color: var(--accent-strong); background: var(--status-out-for-delivery-bg); }
+.reason input { width: 20px; height: 20px; accent-color: var(--accent-strong); }

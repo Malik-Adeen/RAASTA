@@ -1,0 +1,108 @@
+.page { min-height: 100vh; display: flex; flex-direction: column; }
+
+.header {
+  animation: fade-in var(--dur-base) var(--ease-out) backwards;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: var(--space-4) var(--space-5);
+  background: var(--surface);
+  border-bottom: 1px solid var(--line-strong);
+}
+.brand { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; text-decoration: none; }
+.headerRight { display: flex; align-items: center; gap: var(--space-2); }
+
+.center { flex: 1; display: flex; align-items: center; justify-content: center; padding: var(--space-5) var(--space-4); }
+.card {
+  width: 100%; max-width: 460px; background: var(--surface);
+  border: 1px solid var(--line-strong); border-radius: var(--radius-panel);
+  padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-3);
+  animation: rise-in var(--dur-slow) var(--ease-out) backwards;
+}
+.cardTitle { font-size: 24px; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.cardText { color: var(--muted); }
+
+.search { display: flex; flex-direction: column; gap: var(--space-2); margin-top: var(--space-2); }
+.searchLabel { font-weight: 500; font-size: 14px; }
+.searchRow { display: flex; gap: var(--space-2); }
+.searchInput { flex: 1; font-size: 16px; letter-spacing: 0.02em; }
+.searchError { color: var(--status-failed-fg); font-size: 14px; }
+
+.body { flex: 1; width: 100%; max-width: 1180px; margin: 0 auto; padding: var(--space-5) var(--space-4) var(--space-6); display: flex; flex-direction: column; gap: var(--space-4); }
+
+.hero {
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-panel);
+  padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-2);
+  animation: rise-in var(--dur-slow) var(--ease-out) backwards;
+}
+.heroTop { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
+.heroId { color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
+.heroTitle { animation: fade-in var(--dur-base) var(--ease-out) backwards; font-size: clamp(30px, 6vw, 44px); letter-spacing: -0.03em; }
+.heroEta { font-size: 18px; font-weight: 500; color: var(--link); }
+.heroNote { color: var(--muted); max-width: 60ch; }
+
+.grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-4); align-items: start; }
+.colLeft, .colRight { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.colLeft > :nth-child(1), .colRight > :nth-child(1) { --i: 1; }
+.colLeft > :nth-child(2), .colRight > :nth-child(2) { --i: 2; }
+.colLeft > :nth-child(3), .colRight > :nth-child(3) { --i: 3; }
+.colLeft > :nth-child(4), .colRight > :nth-child(4) { --i: 4; }
+
+.stepper { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0; }
+.step { position: relative; display: flex; align-items: center; gap: var(--space-3); padding: 8px 0; color: var(--muted); }
+.step:not(:last-child)::after {
+  content: ''; position: absolute; left: 7px; top: 28px; bottom: -8px; width: 2px; background: var(--line-strong);
+}
+/* A finished step's connector fills downwards (scaleY) over the grey base line. */
+.step.done:not(:last-child)::before {
+  content: ''; position: absolute; left: 7px; top: 28px; bottom: -8px; width: 2px; background: var(--line-strong);
+}
+.step.done:not(:last-child)::after {
+  background: var(--status-delivered-fg);
+  transform-origin: top;
+  animation: grow-y var(--dur-slow) var(--ease-in-out) backwards;
+  animation-delay: calc(var(--i, 0) * 90ms + var(--dur-base));
+}
+.stepDot { transition: background-color var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease-out); position: relative; width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--line-strong); background: var(--surface); flex: none; z-index: 1; }
+.done { color: var(--ink); }
+.done .stepDot { background: var(--status-delivered-fg); border-color: var(--status-delivered-fg); }
+.current { color: var(--ink); font-weight: 600; }
+.current .stepDot { border-color: var(--accent-strong); background: var(--accent); }
+/* one-time ring, once the connectors above have filled; not an infinite pulse */
+.current .stepDot::after {
+  content: ''; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid var(--accent-strong); pointer-events: none;
+  animation: ring-pulse 900ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 90ms + var(--dur-slow));
+}
+.sideNote {
+  margin-top: var(--space-3); padding: var(--space-3); border-radius: var(--radius-well);
+  background: var(--status-failed-bg); color: var(--status-failed-fg); font-weight: 500;
+}
+
+.timeline { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.tlRow { display: flex; justify-content: space-between; gap: var(--space-3); padding: 10px 0; border-bottom: 1px solid var(--line); }
+.tlRow:last-child { border-bottom: 0; }
+.tlText { font-weight: 500; }
+.tlTime { color: var(--muted); font-size: 14px; white-space: nowrap; }
+.muted { color: var(--muted); }
+
+.share { display: flex; flex-direction: column; gap: var(--space-2); }
+.shareBtns { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+
+
+.riderCard { display: flex; align-items: center; gap: var(--space-4); }
+.riderText { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.riderName { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.riderMeta { color: var(--muted); }
+.riderNote { margin-top: var(--space-2); color: var(--ink); }
+
+.mapFallback { height: 340px; display: flex; align-items: center; justify-content: center; }
+
+@media (max-width: 860px) {
+  .grid { display: flex; flex-direction: column; align-items: stretch; }
+  .colLeft, .colRight { display: contents; }
+  /* map first after the hero, then the parcel photo, progress, updates, share */
+  .colRight > :nth-child(1) { order: 1; }
+  .colRight > :nth-child(2) { order: 2; }
+  .colRight > :nth-child(3) { order: 2; }
+  .colLeft > * { order: 3; }
+  .header { padding: var(--space-3) var(--space-4); }
+  .hero { padding: var(--space-4); }
+}

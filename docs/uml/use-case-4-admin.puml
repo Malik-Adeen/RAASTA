@@ -1,0 +1,44 @@
+@startuml use-case-4-admin
+' Raasta - Use Case diagram, part 4 of 4 (Admin). FR numbers in labels; only implemented use cases.
+!theme plain
+skinparam shadowing false
+skinparam roundCorner 8
+skinparam defaultFontSize 13
+skinparam ArrowColor #555555
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 50
+skinparam ranksep 50
+hide empty members
+' Colour = pattern (same in every Raasta diagram)
+!$STATE = "#EFE6FF"
+!$FACTORY = "#E3F5E6"
+!$ADAPTER = "#FFF2D9"
+!$OBSERVER = "#E1EEFF"
+!$STRATEGY = "#FFE4EA"
+!$SERVICE = "#F3F3F3"
+title Use cases 4/4 — Admin
+left to right direction
+skinparam usecase {
+  BackgroundColor #FFFFFF
+}
+legend bottom
+  Every use case shown is implemented in the prototype (FR numbers: docs/01-requirements.md)
+endlegend
+actor Admin
+rectangle "Raasta" {
+  usecase "Log in\nFR1" as A0
+  usecase "Manage riders\n(create, deactivate, vehicle, home zone, photo)\nFR14" as A1
+  usecase "Manage zones / rider areas\n(Riders page + Areas page:\nadd or remove riders per area)\nFR14, FR16" as A5
+}
+actor Dispatcher
+Dispatcher <|-- Admin
+note bottom of Admin
+  Admin inherits every dispatcher
+  use case (diagram 3/4),
+  including the daily report (FR18).
+end note
+Admin -- A0
+Admin -- A1
+Admin -- A5
+@enduml

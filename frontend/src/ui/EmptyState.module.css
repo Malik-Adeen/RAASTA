@@ -1,0 +1,13 @@
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-4);
+  text-align: center;
+  background: var(--subtle);
+  border-radius: var(--radius-well-lg);
+  animation: rise-in var(--dur-slow) var(--ease-out) backwards;
+}
+.title { font-weight: 600; }
+.desc { color: var(--muted); font-size: 14px; max-width: 32ch; }

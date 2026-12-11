@@ -1,0 +1,86 @@
+@startuml activity-delivery
+' Raasta - Activity: parcel delivery flow incl. failed / reschedule / return.
+' [Status] in bold = parcel state from state-parcel.puml.
+!theme plain
+skinparam shadowing false
+skinparam roundCorner 8
+skinparam defaultFontSize 13
+skinparam ArrowColor #555555
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 50
+skinparam ranksep 50
+hide empty members
+' Colour = pattern (same in every Raasta diagram)
+!$STATE = "#EFE6FF"
+!$FACTORY = "#E3F5E6"
+!$ADAPTER = "#FFF2D9"
+!$OBSERVER = "#E1EEFF"
+!$STRATEGY = "#FFE4EA"
+!$SERVICE = "#F3F3F3"
+title Parcel delivery — activity
+
+|Customer|
+start
+:Fill booking form, see price quote;
+if (Accept price?) then (no)
+  stop
+endif
+|System|
+:Create order, tracking ID, OTP
+**[Booked]**;
+
+|Dispatcher|
+if (Parcel dropped at hub?) then (yes)
+  :Receive at hub **[AtHub]**;
+endif
+if (Cancel requested?) then (yes)
+  :Cancel **[Cancelled]**;
+  stop
+endif
+
+repeat
+  |Dispatcher|
+  repeat
+    :Assign rider
+    (manual, or auto with a strategy);
+    |System|
+    if (Rider available?) then (no)
+      :Raise "unassigned" alert;
+    endif
+  repeat while (Rider assigned?) is (no) not (yes)
+  :Rider assigned **[Assigned]**
+  (rider load is counted from active orders);
+  if (Customer cancels before pickup?) then (yes)
+    :Cancel **[Cancelled]**;
+    stop
+  endif
+
+  |Rider|
+  :Take pickup photo;
+  :Collect parcel **[PickedUp]**;
+  :Depart **[InTransit]**;
+  note right: Location pings are sent the\nwhole time (see sequence 3).
+  :Reach area **[OutForDelivery]**;
+  :Take delivery photo;
+  if (Recipient gives valid OTP?) then (yes)
+    |System|
+    :Store OTP proof
+    **[Delivered]**;
+    :Notify customer;
+    stop
+  else (no)
+    |Rider|
+    :Mark failed with reason;
+    |System|
+    :**[Failed]**;
+    :Raise "failed" alert;
+    |Dispatcher|
+  endif
+repeat while (Reschedule?) is (yes **[Rescheduled]**) not (no)
+
+|System|
+:**[ReturnedToSender]**
+notify customer;
+stop
+@enduml

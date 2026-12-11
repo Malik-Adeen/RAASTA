@@ -1,0 +1,56 @@
+@startuml use-case-2-rider
+' Raasta - Use Case diagram, part 2 of 4 (Rider). FR numbers in labels; only implemented use cases.
+!theme plain
+skinparam shadowing false
+skinparam roundCorner 8
+skinparam defaultFontSize 13
+skinparam ArrowColor #555555
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 50
+skinparam ranksep 50
+hide empty members
+' Colour = pattern (same in every Raasta diagram)
+!$STATE = "#EFE6FF"
+!$FACTORY = "#E3F5E6"
+!$ADAPTER = "#FFF2D9"
+!$OBSERVER = "#E1EEFF"
+!$STRATEGY = "#FFE4EA"
+!$SERVICE = "#F3F3F3"
+title Use cases 2/4 — Rider
+left to right direction
+skinparam usecase {
+  BackgroundColor #FFFFFF
+}
+legend bottom
+  Every use case shown is implemented in the prototype (FR numbers: docs/01-requirements.md)
+endlegend
+actor Rider
+rectangle "Raasta" {
+  usecase "Log in\nFR1" as R0
+  usecase "View today's tasks\nFR8" as R1
+  usecase "Update parcel status\n(pickup, depart, out for delivery)\nFR8" as R2
+  usecase "Share live location\nFR9" as R3
+  usecase "Deliver parcel\nFR10" as R4
+  usecase "Verify recipient OTP\nFR10" as R8
+  usecase "Take parcel photo\n(pickup + delivery)\nFR10" as R5
+  usecase "Mark failed with reason\nFR11" as R6
+  usecase "Raise alert\nFR11" as R9
+  usecase "Open address in navigation\nFR17" as R7
+  usecase "View delivery history\nFR17" as R10
+  usecase "View profile\nFR17" as R11
+}
+Rider -- R0
+Rider -- R1
+Rider -- R2
+Rider -- R3
+Rider -- R4
+Rider -- R6
+Rider -- R7
+Rider -- R10
+Rider -- R11
+R4 ..> R8 : <<include>>
+R4 ..> R5 : <<include>>
+R2 ..> R5 : <<include>>\n(pickup)
+R6 ..> R9 : <<include>>
+@enduml

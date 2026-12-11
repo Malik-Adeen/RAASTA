@@ -1,0 +1,104 @@
+/*
+ * Fixed-height shell: the nav column never scrolls away (brand + links on top, user card pinned at the
+ * bottom), and only the main column scrolls. Below 800px the nav moves into a menu sheet.
+ */
+.canvas { height: 100dvh; padding: var(--space-4); }
+.shell {
+  display: grid;
+  grid-template-columns: var(--nav-width) minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+  background: var(--surface);
+  border-radius: var(--radius-shell);
+  overflow: hidden;
+}
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  height: 100%;
+  min-height: 0;
+  padding: var(--space-5) var(--space-4) var(--space-4);
+  border-right: 1px solid var(--line);
+}
+.brand { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; padding: 0 var(--space-3); text-decoration: none; color: var(--ink); }
+.links { display: flex; flex-direction: column; gap: var(--space-1); flex: 1; min-height: 0; overflow-y: auto; }
+.link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-well);
+  text-decoration: none;
+  color: var(--muted);
+  font-weight: 500;
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+.link svg { flex: none; transition: transform var(--dur-fast) var(--ease-out); }
+.link:hover svg { transform: translateX(2px); }
+.link:hover { background: var(--subtle); color: var(--ink); }
+.active, .active:hover { background: var(--ink); color: var(--on-ink); }
+.user {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  background: var(--subtle);
+  border-radius: var(--radius-well-lg);
+}
+.who { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.whoText { min-width: 0; display: flex; flex-direction: column; }
+.userName { font-weight: 600; }
+.userRole { color: var(--muted); font-size: 13px; text-transform: capitalize; }
+
+.mainWrap { min-width: 0; min-height: 0; height: 100%; }
+.main {
+  padding: var(--space-5); min-width: 0; display: flex; flex-direction: column; gap: var(--space-4);
+  animation: rise-in var(--dur-slow) var(--ease-out) backwards; /* replays per page: <main> is keyed by pathname */
+}
+.header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
+.titleRow { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.title { font-size: 22px; min-width: 0; overflow-wrap: anywhere; }
+.back { align-self: flex-start; margin-bottom: calc(-1 * var(--space-2)); }
+
+.topbar { display: none; }
+.topActions { display: flex; align-items: center; gap: var(--space-2); }
+.headerActions { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+.bellDesktop { display: inline-flex; }
+.skip {
+  position: fixed; left: var(--space-4); top: var(--space-2); z-index: 100;
+  padding: var(--space-2) var(--space-4); background: var(--ink); color: var(--on-ink);
+  border-radius: var(--radius-pill); font-weight: 600; text-decoration: none;
+  transform: translateY(-200%);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.skip:focus { transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .link:hover svg { transform: none; }
+}
+
+@media (max-width: 800px) {
+  .canvas { padding: var(--space-2); }
+  .shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .nav { display: none; }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+    padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--line);
+  }
+  .topbar .brand { padding: 0; }
+  .main { padding: var(--space-4); }
+  .bellDesktop { display: none; } /* the bell lives in the top bar on phones */
+}
+
+/* Print / Save PDF: drop the chrome and let the page flow across sheets instead of scrolling in a box. */
+@media print {
+  .canvas { height: auto; padding: 0; background: #fff; }
+  .shell { display: block; height: auto; border-radius: 0; overflow: visible; background: #fff; }
+  .nav, .topbar, .skip, .back, .headerActions { display: none !important; }
+  .mainWrap { height: auto; overflow: visible !important; }
+  .mainWrap :global([data-radix-scroll-area-viewport]) { height: auto !important; max-height: none !important; overflow: visible !important; }
+  .mainWrap :global([data-slot='scroll-area-scrollbar']) { display: none; }
+  .main { padding: 0; animation: none; }
+}

@@ -1,0 +1,66 @@
+@startuml state-parcel
+' Raasta - Parcel lifecycle (State pattern). Code: backend/internal/order/state.go
+' Label = API action [OrderState method]. Anything not drawn returns ErrIllegalTransition.
+!theme plain
+skinparam shadowing false
+skinparam roundCorner 8
+skinparam defaultFontSize 13
+skinparam ArrowColor #555555
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 50
+skinparam ranksep 50
+hide empty members
+' Colour = pattern (same in every Raasta diagram)
+!$STATE = "#EFE6FF"
+!$FACTORY = "#E3F5E6"
+!$ADAPTER = "#FFF2D9"
+!$OBSERVER = "#E1EEFF"
+!$STRATEGY = "#FFE4EA"
+!$SERVICE = "#F3F3F3"
+title Parcel lifecycle — State pattern
+hide empty description
+skinparam state {
+  BackgroundColor $STATE
+  BackgroundColor<<done>> #E3F5E6
+  BackgroundColor<<bad>> #FFE4EA
+}
+
+state Booked
+state AtHub
+state Assigned
+state PickedUp
+state InTransit
+state OutForDelivery
+state Failed <<bad>>
+state Rescheduled
+state Delivered <<done>>
+state ReturnedToSender <<bad>>
+state Cancelled <<bad>>
+
+[*] --> Booked : book
+Booked --> AtHub : receive_at_hub [ReceiveAtHub]
+Booked --> Assigned : assign [Assign]
+AtHub --> Assigned : assign [Assign]
+Booked --> Cancelled : cancel [Cancel]
+AtHub --> Cancelled : cancel [Cancel]
+Assigned --> Cancelled : cancel, before pickup [Cancel]
+Rescheduled --> Cancelled : cancel [Cancel]
+Assigned --> PickedUp : pickup [PickUp]
+PickedUp --> InTransit : depart [Depart]
+InTransit --> OutForDelivery : out_for_delivery [OutForDelivery]
+OutForDelivery --> Delivered : deliver, OTP ok [Deliver]
+OutForDelivery --> Failed : fail [Fail]
+Failed --> Rescheduled : reschedule [Reschedule]
+Failed --> ReturnedToSender : return [Return]
+Rescheduled --> Assigned : assign [Assign]
+Assigned --> Assigned : reassign [Assign]
+Delivered --> [*]
+ReturnedToSender --> [*]
+Cancelled --> [*]
+
+legend bottom
+  Every transition is saved to order_events (audit, FR15)
+  and published on events.Bus (order.status_changed).
+endlegend
+@enduml

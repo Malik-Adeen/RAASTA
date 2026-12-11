@@ -1,0 +1,74 @@
+@startuml sequence-2-assign-and-status
+' Raasta - Sequence 2/3: Auto-assign a rider, rider updates status (FR7, FR8)
+' Patterns shown: Strategy, State, Observer.
+!theme plain
+skinparam shadowing false
+skinparam roundCorner 8
+skinparam defaultFontSize 13
+skinparam ArrowColor #555555
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 50
+skinparam ranksep 50
+hide empty members
+' Colour = pattern (same in every Raasta diagram)
+!$STATE = "#EFE6FF"
+!$FACTORY = "#E3F5E6"
+!$ADAPTER = "#FFF2D9"
+!$OBSERVER = "#E1EEFF"
+!$STRATEGY = "#FFE4EA"
+!$SERVICE = "#F3F3F3"
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam sequenceGroupBodyBackGroundColor transparent
+hide footbox
+autonumber
+title 2/3 — Auto-assign a rider, rider updates status
+
+actor Dispatcher
+actor Rider
+participant "API\nhandlers" as H
+participant "AssignmentService\n<<Strategy context>>" as AS $STRATEGY
+participant OrderService as OS
+participant "OrderState\n<<State>>" as ST $STATE
+participant "events.Bus\n<<Observer>>" as BUS $OBSERVER
+participant "ws.Hub" as WS $OBSERVER
+database PostgreSQL as DB
+
+== Auto-assign ==
+Dispatcher -> H : POST /orders/{id}/auto-assign\n{strategy: "nearest"}
+H -> AS : AutoAssign(id, "nearest")
+AS -> DB : load available riders
+AS -> AS : strategies["nearest"].Pick(order, riders)
+alt rider found
+  AS -> OS : Assign(id, riderID, "nearest")
+  OS -> ST : state.Assign(order, riderID)
+  ST --> OS : AssignedState
+  OS -> DB : save status, rider_id\n(WHERE status = from, else 409)
+  OS -> BUS : Publish(order.assigned)
+  H --> Dispatcher : 200 {riderId}
+  BUS ->> WS : order.assigned
+  WS ->> Dispatcher : row updates
+  WS ->> Rider : new task
+else no rider available
+  H --> Dispatcher : 409 no rider
+end
+
+== Rider updates status ==
+Rider -> H : POST /orders/{id}/transition\n{action: "pickup"}
+H -> OS : Transition(id, pickup)
+OS -> ST : state.PickUp(order)
+alt allowed
+  ST --> OS : PickedUpState
+  OS -> DB : save status
+  OS -> BUS : Publish(order.status_changed)
+  H --> Rider : 200
+  BUS ->> WS : order.status_changed
+  WS ->> Dispatcher : status updates
+else illegal (e.g. deliver while Assigned)
+  ST --> OS : ErrIllegalTransition
+  H --> Rider : 409 Conflict
+end
+
+note over BUS : Same events also reach (async):\nAuditLog → order_events,\nAlertService → raise / close alerts,\nNotificationService → customer bell\n(notification.created → that customer's socket)
+@enduml

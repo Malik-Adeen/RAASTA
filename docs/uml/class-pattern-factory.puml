@@ -1,0 +1,72 @@
+@startuml class-pattern-factory
+' Raasta - Factory Method (Creational) - backend/internal/pricing/factory.go
+' Problem: price rules differ per service type; callers must not switch on type.
+!theme plain
+skinparam shadowing false
+skinparam roundCorner 8
+skinparam defaultFontSize 13
+skinparam ArrowColor #555555
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 50
+skinparam ranksep 50
+hide empty members
+' Colour = pattern (same in every Raasta diagram)
+!$STATE = "#EFE6FF"
+!$FACTORY = "#E3F5E6"
+!$ADAPTER = "#FFF2D9"
+!$OBSERVER = "#E1EEFF"
+!$STRATEGY = "#FFE4EA"
+!$SERVICE = "#F3F3F3"
+title Factory Method — pricing (pricing/factory.go)
+
+class PricingService <<Client>> $SERVICE {
+  -creators: map[ServiceType]PricingFactory
+  -geo: geo.Provider
+  +Quote(req QuoteRequest) Quote
+}
+
+abstract class PricingFactory <<Creator>> $FACTORY {
+  #cfg: PricingConfig
+  +{abstract} CreateCalculator() PriceCalculator
+  +Price(spec ParcelSpec, distanceKm float64) int
+}
+note right of PricingFactory
+  Price() is the same for all types:
+  calc := CreateCalculator()
+  return round(calc.Quote(spec, km))
+  Subclasses only decide WHICH
+  calculator is created.
+end note
+
+class StandardPricingFactory <<ConcreteCreator>> $FACTORY {
+  +CreateCalculator() PriceCalculator
+}
+class SameDayPricingFactory <<ConcreteCreator>> $FACTORY {
+  +CreateCalculator() PriceCalculator
+}
+class FragilePricingFactory <<ConcreteCreator>> $FACTORY {
+  +CreateCalculator() PriceCalculator
+}
+
+interface PriceCalculator <<Product>> $FACTORY {
+  +Quote(spec ParcelSpec, distanceKm float64) float64
+}
+class StandardCalculator <<ConcreteProduct>> $FACTORY
+class SameDayCalculator <<ConcreteProduct>> $FACTORY
+class FragileCalculator <<ConcreteProduct>> $FACTORY
+
+PricingService --> PricingFactory : uses
+PricingFactory <|-- StandardPricingFactory
+PricingFactory <|-- SameDayPricingFactory
+PricingFactory <|-- FragilePricingFactory
+PricingFactory ..> PriceCalculator : uses
+
+PriceCalculator <|.. StandardCalculator
+PriceCalculator <|.. SameDayCalculator
+PriceCalculator <|.. FragileCalculator
+
+StandardPricingFactory ..> StandardCalculator : <<creates>>
+SameDayPricingFactory ..> SameDayCalculator : <<creates>>
+FragilePricingFactory ..> FragileCalculator : <<creates>>
+@enduml

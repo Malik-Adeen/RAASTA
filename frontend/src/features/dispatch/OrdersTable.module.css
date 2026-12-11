@@ -1,0 +1,39 @@
+.wrap { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.filters { display: flex; flex-direction: column; gap: var(--space-3); }
+.row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); }
+.field { display: flex; flex-direction: column; min-width: 150px; }
+.searchBox { position: relative; display: flex; align-items: center; color: var(--muted); }
+.searchBox svg { position: absolute; left: 14px; pointer-events: none; }
+.searchInput { height: 40px; padding-left: 40px; padding-right: 36px; border-radius: var(--radius-pill); }
+.kbd { position: absolute; right: 12px; display: grid; place-items: center; min-width: 20px; height: 20px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface); font-size: 12px; pointer-events: none; }
+.search { flex: 1 1 240px; }
+
+.scroll { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-well-lg); background: var(--surface); }
+.table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 900px; }
+.table th {
+  text-align: left;
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--muted);
+  padding: 12px var(--space-3);
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.table td { padding: 12px var(--space-3); border-bottom: 1px solid var(--line); vertical-align: middle; }
+.table tbody tr:last-child td { border-bottom: 0; }
+.num { text-align: right !important; font-variant-numeric: tabular-nums; }
+.track { font-weight: 600; white-space: nowrap; }
+.route { max-width: 260px; }
+.recipient { max-width: 180px; }
+.muted { color: var(--muted); }
+.row_ { cursor: pointer; transition: background-color var(--dur-fast) var(--ease-out); animation: fade-in var(--dur-base) var(--ease-out) backwards; animation-delay: calc(min(var(--i, 0), 8) * var(--stagger)); }
+.row_:hover { background: var(--subtle); }
+.row_:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: -2px; }
+.selected, .selected:hover { background: var(--status-out-for-delivery-bg); }
+
+
+.state { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); padding: var(--space-5); color: var(--status-failed-fg); }
+.foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); font-size: 14px; }
+.pager { display: flex; gap: var(--space-2); }
+.link { font-weight: 600; color: var(--link); text-decoration: none; }
+.link:hover { text-decoration: underline; }

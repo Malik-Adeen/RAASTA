@@ -1,0 +1,58 @@
+@startuml sequence-1-book
+' Raasta - Sequence 1/3: Book a parcel (FR2, FR3)
+' Patterns shown: Adapter (geo.Provider), Factory Method (PricingFactory), State, Observer.
+!theme plain
+skinparam shadowing false
+skinparam roundCorner 8
+skinparam defaultFontSize 13
+skinparam ArrowColor #555555
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 50
+skinparam ranksep 50
+hide empty members
+' Colour = pattern (same in every Raasta diagram)
+!$STATE = "#EFE6FF"
+!$FACTORY = "#E3F5E6"
+!$ADAPTER = "#FFF2D9"
+!$OBSERVER = "#E1EEFF"
+!$STRATEGY = "#FFE4EA"
+!$SERVICE = "#F3F3F3"
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam sequenceGroupBodyBackGroundColor transparent
+hide footbox
+autonumber
+title 1/3 — Book a parcel
+
+actor Customer
+participant "Customer UI" as UI
+participant "HTTP handler\n(bookOrder)" as H
+participant OrderService as OS
+participant "geo.Provider\n<<Adapter>>" as GEO $ADAPTER
+participant PricingService as PS
+participant "PricingFactory\n<<Factory Method>>" as PF $FACTORY
+participant "events.Bus\n<<Observer>>" as BUS $OBSERVER
+database PostgreSQL as DB
+
+Customer -> UI : fill form, pin addresses
+UI -> H : POST /orders
+H -> OS : Book(req)
+OS -> GEO : Route(pickup, drop)
+GEO --> OS : route geometry
+OS -> PS : Quote(QuoteRequest)
+PS -> GEO : Distance(pickup, drop)
+GEO --> PS : distanceKm
+PS -> PF : creators[serviceType].Price(spec, distanceKm)
+PF -> PF : CreateCalculator()\n→ e.g. SameDayCalculator
+PF --> PS : PricePKR
+PS --> OS : PricePKR
+OS -> OS : state = BookedState\n(tracking ID + delivery OTP)
+OS -> DB : INSERT order, route_points
+OS -> BUS : Publish(order.created)
+OS --> H : order
+H --> UI : 201 {trackingId, pricePkr}
+UI --> Customer : show tracking ID + price
+
+note over BUS : Subscribers react async:\nws.Hub → dispatcher list,\nAuditLog → order_events.\nAlertService's 60 s sweep raises\n"unassigned" if no rider is assigned in time.
+@enduml

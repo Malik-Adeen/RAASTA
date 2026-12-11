@@ -1,0 +1,61 @@
+@startuml architecture
+' Raasta - Architecture: Event-Driven with layered internals. Matches docs/03-architecture.md.
+!theme plain
+skinparam shadowing false
+skinparam roundCorner 8
+skinparam defaultFontSize 13
+skinparam ArrowColor #555555
+skinparam packageStyle rectangle
+skinparam nodesep 50
+skinparam ranksep 60
+' Colour = pattern (same in every Raasta diagram)
+!$STATE = "#EFE6FF"
+!$FACTORY = "#E3F5E6"
+!$ADAPTER = "#FFF2D9"
+!$OBSERVER = "#E1EEFF"
+!$STRATEGY = "#FFE4EA"
+!$SERVICE = "#F3F3F3"
+title Raasta — event-driven architecture
+
+
+node "Browser (Azure Static Web Apps)" as Browser {
+  component "React app\nDispatcher / Customer / Rider" as UI
+}
+cloud "Google Maps JS API\n(tiles, markers, Places)" as GMaps
+actor "k6 (laptop)" as K6
+
+node "Go API (Azure Container Apps)" as API {
+  component "HTTP handlers\n+ JWT middleware" as H $SERVICE
+  component "Services\nOrder, Pricing, Assignment,\nRider, Auth, Admin" as S $SERVICE
+  component "events.Bus\n<<Observer subject>>" as BUS $OBSERVER
+  component "ws.Hub" as WS $OBSERVER
+  component "AlertService\n(publishes alert.raised,\nalert.resolved)" as AL $OBSERVER
+  component "ETAService\n(publishes\norder.eta_changed)" as ETA $OBSERVER
+  component "NotificationService\n(publishes\nnotification.created)" as NT $OBSERVER
+  component "AuditLog" as AU $OBSERVER
+  component "store\n(repositories)" as ST $SERVICE
+}
+database "PostgreSQL 16\n(Azure Flexible Server)" as DB
+
+UI -down-> H : REST /api/v1 (JSON, JWT)
+UI -right-> GMaps : tiles, Places
+K6 -down-> H : load + location pings
+H -down-> S : call
+S -down-> BUS : Publish(event)
+S -right-> ST : read / write
+BUS .down.> WS : order.*, rider.*,\nalert.*, notification.created
+BUS .down.> AL : order.status_changed,\norder.assigned, order.eta_changed
+BUS .down.> ETA : rider.location
+BUS .down.> NT : order.status_changed,\norder.assigned
+BUS .down.> AU : every event except\nnotification.created
+WS -up-> UI : WebSocket /ws
+AU -right-> ST : order_events
+ST -down-> DB : pgx
+
+legend right
+  Solid arrow = synchronous call
+  Dotted arrow = asynchronous event (goroutine per subscriber)
+  Alert, ETA and Notification services publish back onto the bus.
+  Publishers never reference subscribers.
+endlegend
+@enduml
