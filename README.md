@@ -17,11 +17,11 @@
 </p>
 
 <p>
-  <a href="#what-it-does">What it does</a> ·
-  <a href="#architecture">Architecture</a> ·
-  <a href="#design-patterns">Patterns</a> ·
-  <a href="#run-it-locally">Run it</a> ·
-  <a href="#load-testing">Load testing</a> ·
+  <a href="#what-it-does">What it does</a> &nbsp;&nbsp;
+  <a href="#architecture">Architecture</a> &nbsp;&nbsp;
+  <a href="#design-patterns">Patterns</a> &nbsp;&nbsp;
+  <a href="#run-it-locally">Run it</a> &nbsp;&nbsp;
+  <a href="#load-testing">Load testing</a> &nbsp;&nbsp;
   <a href="#documentation">Docs</a>
 </p>
 
@@ -86,7 +86,7 @@ flowchart LR
     end
 
     subgraph API["Go service"]
-        H[HTTP handlers] --> S["Services<br/>Order · Assignment · Pricing · Rider"]
+        H[HTTP handlers] --> S["Services<br/>Order, Assignment,<br/>Pricing, Rider"]
         S --> Repo[(Repositories)]
         S -- publish --> B{{Event bus}}
         B --> WS[WebSocket hub]
@@ -168,9 +168,9 @@ Sources are in [`docs/uml/`](docs/uml/) and renders in [`docs/uml/rendered/`](do
 | **Domain classes** | **Delivery activity** |
 | <img alt="Domain class diagram" src="docs/uml/rendered/class-domain.png"> | <img alt="Delivery activity diagram" src="docs/uml/rendered/activity-delivery.png"> |
 
-- Use cases: [customer](docs/uml/rendered/use-case-1-customer.png) · [rider](docs/uml/rendered/use-case-2-rider.png) · [dispatcher](docs/uml/rendered/use-case-3-dispatcher.png) · [admin](docs/uml/rendered/use-case-4-admin.png)
-- Sequences: [book a parcel](docs/uml/rendered/sequence-1-book.png) · [assign and update status](docs/uml/rendered/sequence-2-assign-and-status.png) · [live tracking](docs/uml/rendered/sequence-3-live-tracking.png)
-- Classes: [full class diagram](docs/uml/rendered/class.png) · [Factory Method](docs/uml/rendered/class-pattern-factory.png) · [Adapter](docs/uml/rendered/class-pattern-adapter.png) · [Observer](docs/uml/rendered/class-pattern-observer.png) · [State](docs/uml/rendered/class-pattern-state.png) · [Strategy](docs/uml/rendered/class-pattern-strategy.png)
+- Use cases: [customer](docs/uml/rendered/use-case-1-customer.png), [rider](docs/uml/rendered/use-case-2-rider.png), [dispatcher](docs/uml/rendered/use-case-3-dispatcher.png), [admin](docs/uml/rendered/use-case-4-admin.png)
+- Sequences: [book a parcel](docs/uml/rendered/sequence-1-book.png), [assign and update status](docs/uml/rendered/sequence-2-assign-and-status.png), [live tracking](docs/uml/rendered/sequence-3-live-tracking.png)
+- Classes: [full class diagram](docs/uml/rendered/class.png), [Factory Method](docs/uml/rendered/class-pattern-factory.png), [Adapter](docs/uml/rendered/class-pattern-adapter.png), [Observer](docs/uml/rendered/class-pattern-observer.png), [State](docs/uml/rendered/class-pattern-state.png), [Strategy](docs/uml/rendered/class-pattern-strategy.png)
 
 </details>
 
@@ -306,5 +306,5 @@ docs/               requirements, architecture, patterns, UML, report
 ---
 
 <div align="center">
-<sub>Software Design & Architecture Lab · Bahria University · Fall 2026</sub>
+<sub>Software Design & Architecture Lab, Bahria University, Fall 2026</sub>
 </div>
