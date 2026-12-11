@@ -8,6 +8,7 @@ Update at the end of every session.
 - 2026-11-23 Docs scaffold created (this folder).
 
 ## Done (11 Dec)
+- Root `README.md` for the public GitHub repo: light/dark banner (`docs/readme/`), badges, 7 app screenshots captured from the running app (`docs/screenshots/*.webp`), Mermaid event-flow and state diagrams, UML gallery, run steps, local k6 results. Found while capturing: the rider task page (`/rider/task/:id`) is wider than a 390 px phone screen (step tracker and status pill clipped on the right).
 - k6 load testing with live Grafana dashboards (local, before Azure): `loadtest/main.js` (scenarios `browse`, `track` + WebSocket latency, `riders`, `book` full lifecycle with photos and OTP; profiles `smoke`, `demo`, `load`; one login per account in `setup()`), `loadtest/run.sh`, `loadtest/docker-compose.yml` (InfluxDB 1.8 + Grafana 13.4 with a provisioned "Raasta — k6 load test" dashboard; k6 2.4.0 in Docker). Run on Omarchy against the local API (seeded, `TRACK_RATE_PER_MIN=0`): smoke, demo and load all pass every threshold; load = 230 VUs, 64,797 requests, p95 8.4 ms, 0% failed, WS event p95 7 ms, 230 deliveries through the full State machine (table in 09). Summaries in `loadtest/results/`.
 
 ## Done (8 Dec)

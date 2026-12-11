@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-label="Raasta: parcel booking, dispatch and live tracking">
+  <rect width="1280" height="320" fill="#E9E7E3"/>
+  <rect x="24" y="24" width="1232" height="272" rx="28" fill="#FFFFFF"/>
+  <g font-family="Geist, Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <text x="88" y="150" font-size="88" font-weight="700" letter-spacing="-3" fill="#15171A">raasta</text>
+    <text x="92" y="198" font-size="24" fill="#5F6368">Parcel booking, dispatch and live tracking</text>
+    <text x="92" y="232" font-size="24" fill="#5F6368">for Islamabad and Rawalpindi.</text>
+  </g>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M720 236 C 790 236, 800 120, 880 120 S 960 210, 1040 200 S 1130 96, 1180 92" stroke="#D6D3CE" stroke-width="10"/>
+    <path d="M720 236 C 790 236, 800 120, 880 120 S 960 210, 1040 200" stroke="#FF5A1F" stroke-width="10"/>
+  </g>
+  <circle cx="720" cy="236" r="12" fill="#15171A"/>
+  <circle cx="880" cy="120" r="9" fill="#FFFFFF" stroke="#FF5A1F" stroke-width="5"/>
+  <circle cx="1040" cy="200" r="18" fill="#FF5A1F" opacity="0.25"/>
+  <circle cx="1040" cy="200" r="10" fill="#FF5A1F"/>
+  <path d="M1180 62 a 18 18 0 0 1 18 18 c 0 14 -18 34 -18 34 s -18 -20 -18 -34 a 18 18 0 0 1 18 -18 z" fill="#15171A"/>
+  <circle cx="1180" cy="80" r="6" fill="#FFFFFF"/>
+</svg>
