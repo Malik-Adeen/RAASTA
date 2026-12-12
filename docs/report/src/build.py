@@ -1,7 +1,7 @@
 import re, os, shutil, struct, sys
 from xml.sax.saxutils import escape
 
-S = '/tmp/claude-1000/s/829369019738/scratchpad'
+S = os.environ.get('REPORT_WORKDIR', '/tmp/raasta-report')  # copy src/* and the converted screenshots (img/) here, then run
 T = S + '/tpl'
 UML = '/home/adeen/Documents/SDA-Project/docs/uml/rendered'
 doc = open(T + '/word/document.xml', encoding='utf-8').read()
@@ -106,7 +106,7 @@ def TABLE(rows, widths):
         for c, w in zip(r, widths):
             shd = '<w:shd w:val="clear" w:color="auto" w:fill="D9D9D9"/>' if hdr else ''
             cells.append(f'<w:tc><w:tcPr><w:tcW w:w="{w}" w:type="dxa"/>{shd}</w:tcPr>'
-                         f'<w:p><w:pPr><w:spacing w:before="0" w:after="0"/></w:pPr>{runs(c, 20, bold=hdr)}</w:p></w:tc>')
+                         f'<w:p><w:pPr>{"<w:keepNext/>" if (len(rows) <= 9 and i < len(rows) - 1) else ""}<w:spacing w:before="0" w:after="0"/></w:pPr>{runs(c, 20, bold=hdr)}</w:p></w:tc>')
         out.append(f'<w:tr>{trpr}{"".join(cells)}</w:tr>')
     out.append('</w:tbl>')
     body.append(''.join(out))
@@ -115,7 +115,8 @@ def TABLE(rows, widths):
 images = []
 fig = [0]
 def IMG(name, caption, max_w_in=6.2, max_h_in=8.3):
-    path = f'{UML}/{name}.png'
+    path = name if name.startswith('/') else f'{UML}/{name}.png'
+    name = os.path.splitext(os.path.basename(path))[0]
     with open(path, 'rb') as f:
         w, h = struct.unpack('>II', f.read(24)[16:24])
     # native size at 96 dpi, scaled down to fit the text area
@@ -124,7 +125,7 @@ def IMG(name, caption, max_w_in=6.2, max_h_in=8.3):
     cx, cy = int(win * s * 914400), int(hin * s * 914400)
     idx = len(images) + 1
     rid = f'rIdUml{idx}'
-    images.append((rid, name))
+    images.append((rid, name, path))
     fig[0] += 1
     did = 100 + idx
     drawing = (f'<w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="{cx}" cy="{cy}"/>'
@@ -163,8 +164,8 @@ open(T + '/word/document.xml', 'w', encoding='utf-8').write(doc)
 # ---------- media, rels, content types ----------
 os.makedirs(T + '/word/media', exist_ok=True)
 rels = open(T + '/word/_rels/document.xml.rels', encoding='utf-8').read()
-for rid, name in images:
-    shutil.copy(f'{UML}/{name}.png', f'{T}/word/media/uml-{name}.png')
+for rid, name, path in images:
+    shutil.copy(path, f'{T}/word/media/uml-{name}.png')
     rels = rels.replace('</Relationships>', f'<Relationship Id="{rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/uml-{name}.png"/></Relationships>')
 open(T + '/word/_rels/document.xml.rels', 'w', encoding='utf-8').write(rels)
 ct = open(T + '/[Content_Types].xml', encoding='utf-8').read()

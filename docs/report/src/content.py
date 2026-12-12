@@ -60,7 +60,7 @@ TABLE([
     ['NFR6', 'Cost', 'Total Azure spend within USD 50 for the evaluation window.'],
     ['NFR7', 'Portability', 'Database and API run locally with Docker Compose using the same image as Azure.'],
 ], [900, 1700, 6426])
-P('**[Add after deployment: measured k6 results for NFR1 and the Azure URL for NFR2.]**', color='C00000')
+P('**Result:** NFR1 and NFR2 are met. The system is live on Azure, and under a k6 stress test of up to 665 users the whole-run p95 was 148 ms with 0% failed requests (section 5.6).')
 
 H('1.6 Scope and Major Features')
 P('**In scope:** booking with live price quote, public tracking with live map, manual and automatic rider assignment, rider workflow '
@@ -155,7 +155,9 @@ B(['`events/bus.go` provides `Subscribe(topic, handler)` and `Publish(event)`.',
 H('3.7 Advantages and Limitations')
 P('**Advantages:** loose coupling between producers and consumers, real-time UI, easy to extend, events double as an audit trail.')
 P('**Limitations:** harder to trace and debug; the in-process bus loses queued events on a crash (acceptable for a prototype; '
-  'Azure Service Bus would fix it); views are eventually consistent; ordering is guaranteed per subscriber only.')
+  'Azure Service Bus would fix it); views are eventually consistent; ordering is guaranteed per subscriber only. '
+  'Because the bus is in-process, live events do not cross API replicas: with more than one replica a tracking page may miss some rider updates. '
+  'The demo runs on one replica; a shared channel (PostgreSQL LISTEN/NOTIFY or Azure Web PubSub) would remove this limit.')
 
 # ------------------------------------------------------------------
 TASK('TASK 4: Design Patterns')
@@ -296,8 +298,8 @@ TABLE([
     ['Database', 'PostgreSQL 16'],
     ['Frontend', 'React 19, TypeScript, Vite, TanStack Query, Tailwind CSS, shadcn/ui'],
     ['Maps', 'Google Maps JavaScript API (Demo Key): rendering, markers, polylines, address search'],
-    ['Deployment', 'Docker image (distroless); Azure Container Apps and Static Web Apps (planned)'],
-    ['Testing', 'Go unit and integration tests; k6 load tests (planned)'],
+    ['Deployment', 'Docker image (distroless) on Azure Container Apps; frontend on Azure Static Web Apps; Azure PostgreSQL'],
+    ['Testing', 'Go unit and integration tests; k6 load tests with Grafana dashboards'],
 ], [1800, 7226])
 
 H('5.2 Core Functionality')
@@ -317,13 +319,43 @@ P('`go vet` and `go test ./...` pass for all backend packages, including store i
   '11 × 10 state/action pairs. The frontend passes type checking, linting and the production build.')
 
 LABEL('OUTPUT:')
-SHOT('Dispatcher dashboard: KPIs, alerts and live map')
-SHOT('Orders page with the detail panel and auto-assign by strategy')
-SHOT('Customer booking form with live price quote')
-SHOT('Public tracking page with live rider position and ETA')
-SHOT('Rider app: task page with photos and status buttons')
-SHOT('Area coverage and live rider map')
-SHOT('Daily report')
+IMG('/tmp/claude-1000/s/829369019738/scratchpad/rep/img/shot-dispatch-light.png', 'Dispatcher dashboard: KPIs, alerts and live map')
+IMG('/tmp/claude-1000/s/829369019738/scratchpad/rep/img/shot-orders.png', 'Orders page with the detail panel and auto-assign by strategy')
+IMG('/tmp/claude-1000/s/829369019738/scratchpad/rep/img/shot-track.png', 'Public tracking page with live rider position and ETA')
+IMG('/tmp/claude-1000/s/829369019738/scratchpad/rep/img/shot-rider-tasks.png', 'Rider app: task list on a phone', max_h_in=5.0)
+IMG('/tmp/claude-1000/s/829369019738/scratchpad/rep/img/shot-areas.png', 'Area coverage and live rider map')
+IMG('/tmp/claude-1000/s/829369019738/scratchpad/rep/img/shot-reports.png', 'Daily report')
+
+H('5.5 Deployment on Azure')
+P('The prototype is live at **https://blue-glacier-0bd551e00.3.azurestaticapps.net**. It runs on an Azure for Students subscription.')
+TABLE([
+    ['Part', 'Azure service', 'Setup'],
+    ['Frontend', 'Static Web Apps (Free)', 'React build served from a global CDN'],
+    ['API', 'Container Apps (Consumption), UAE North', '0.5 vCPU / 1 GiB per replica, autoscale 1 to 5 replicas on HTTP load, health checks on /healthz'],
+    ['Database', 'PostgreSQL Flexible Server B1ms, UAE North', 'PostgreSQL 16, SSL required, firewall limited to Azure services'],
+    ['Image', 'GitHub Container Registry', 'Built by GitHub Actions on every backend change'],
+], [1500, 3000, 4526])
+P('Secrets (database password, JWT key) are stored as Container Apps secrets and never committed. UAE North was used because Central India '
+  'refused the database size for this subscription. Estimated cost is about USD 25 to 30 for the evaluation window, within the credit (NFR6).')
+
+H('5.6 Load Testing (k6)')
+P('k6 simulated four kinds of users at once: dispatchers browsing orders, public tracking pages holding a WebSocket open, riders sending '
+  'location every 2 seconds, and customers booking parcels that were then assigned, picked up and delivered. The stress profile ramped up '
+  'to 665 virtual users over 8 minutes against the live Azure API. Results streamed into Grafana.')
+TABLE([
+    ['Metric', 'Target (NFR1)', 'Result'],
+    ['Peak virtual users', '200', '665'],
+    ['Requests', '', '198,010 (peak about 800 per second)'],
+    ['p95 response time (whole run)', '< 300 ms', '148 ms'],
+    ['Failed requests', '< 1%', '0%'],
+    ['WebSocket event latency p95', '< 250 ms', '49 ms (18,140 events)'],
+    ['Deliveries completed during the test', '', '145'],
+    ['API replicas', '', 'Scaled 1 → 5 automatically'],
+], [3400, 1800, 3826])
+P('**Breaking point:** p95 stayed between 94 and 112 ms up to 525 users and 630 requests per second. It crossed 300 ms only at about '
+  '650 users and 800 requests per second, with no failed requests. At that point each API replica used at most half of its CPU and the database '
+  'peaked at 59% CPU, while the test laptop was receiving about 10 MB/s. The limit reached was most likely the laptop\'s connection, not Azure.')
+IMG('/tmp/claude-1000/s/829369019738/scratchpad/rep/img/grafana-stress-dashboard.png', 'Grafana dashboard of the stress test on Azure', max_h_in=7.8)
 
 # ------------------------------------------------------------------
 TASK('References')
