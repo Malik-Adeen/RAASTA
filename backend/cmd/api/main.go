@@ -25,6 +25,7 @@ import (
 	"raasta/internal/notify"
 	"raasta/internal/order"
 	"raasta/internal/pricing"
+	"raasta/internal/relay"
 	"raasta/internal/rider"
 	"raasta/internal/store"
 	"raasta/internal/ws"
@@ -162,6 +163,9 @@ func run() error {
 	reportSvc := admin.NewReportService(store.NewReportsRepo(pool))
 	notifySvc := notify.NewNotificationService(store.NewNotificationsRepo(pool), bus, notify.LogEmailSender{})
 	hub := ws.NewHub(authSvc, orderSvc, cfg.origins)
+	// Relay: carries events to the hubs on the other replicas (Postgres
+	// LISTEN/NOTIFY) and hands theirs to this hub only.
+	eventRelay := relay.New(pool, hub)
 
 	// This is the ONLY place event subscribers are wired.
 	auditLog := audit.New(store.NewEventsRepo(pool))
@@ -172,6 +176,7 @@ func run() error {
 	} {
 		bus.Subscribe(t, auditLog)
 		bus.Subscribe(t, hub)
+		bus.Subscribe(t, eventRelay)
 	}
 	bus.Subscribe(events.OrderStatusChanged, alertSvc)
 	bus.Subscribe(events.OrderAssigned, alertSvc)
@@ -184,12 +189,18 @@ func run() error {
 	bus.Subscribe(events.OrderAssigned, notifySvc)
 	bus.Subscribe(events.OrderStatusChanged, notifySvc)
 	bus.Subscribe(events.NotificationCreated, hub)
+	bus.Subscribe(events.NotificationCreated, eventRelay)
 
 	sweepCtx, stopSweep := context.WithCancel(context.Background())
 	sweepDone := make(chan struct{})
 	go func() {
 		defer close(sweepDone)
 		alertSvc.Run(sweepCtx, cfg.alertSweep)
+	}()
+	relayDone := make(chan struct{})
+	go func() {
+		defer close(relayDone)
+		eventRelay.Run(sweepCtx)
 	}()
 
 	srv := &http.Server{
@@ -224,6 +235,7 @@ func run() error {
 	hub.Close() // Shutdown does not close hijacked WebSockets
 	stopSweep()
 	<-sweepDone
+	<-relayDone
 	bus.Close()
 	// pool.Close runs via defer.
 	if errors.Is(runErr, http.ErrServerClosed) {
