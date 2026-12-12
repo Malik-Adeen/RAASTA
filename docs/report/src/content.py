@@ -106,7 +106,8 @@ P('Raasta uses an **Event-Driven Architecture** with layered internals. Every st
   'location updated, photo added) is published as a domain event on an in-process event bus. Independent subscribers react to it: '
   'the WebSocket hub pushes it to browsers, the alert service raises or closes alerts, the ETA service recalculates arrival time, '
   'the notification service informs the customer, and the audit log stores it. Inside the Go service, requests flow '
-  'handlers → services → repositories.')
+  'handlers → services → repositories. When Azure runs several copies (replicas) of the API, a relay subscriber carries each event '
+  'to the other replicas through PostgreSQL LISTEN/NOTIFY, so every browser gets every live update whichever replica it is connected to.')
 
 H('3.2 Architecture Diagram')
 IMG('architecture', 'Event-driven architecture of Raasta', max_h_in=6.5)
@@ -126,6 +127,7 @@ TABLE([
     ['ETAService', 'Subscriber; recomputes ETA on each rider location update.'],
     ['NotificationService', 'Subscriber; writes in-app notifications for the customer.'],
     ['AuditLog', 'Subscriber; stores every event in `order_events` (order timeline).'],
+    ['relay.Relay', 'Subscriber; sends each event to the other API replicas with PostgreSQL `pg_notify`, listens for theirs, and hands them to the local `ws.Hub` only.'],
     ['store (repositories)', 'PostgreSQL access through pgx.'],
     ['geo.Provider', 'Adapter over map/route providers (offline grid router or OSRM).'],
 ], [2400, 6626])
@@ -134,6 +136,7 @@ H('3.4 Communication Between Components')
 B(['**Browser → API:** REST over HTTPS with a JWT bearer token.',
    '**API → Browser:** WebSocket (`/ws`) messages `{type, payload, ts}`.',
    '**Inside the API:** synchronous calls handler → service → repository; asynchronous fan-out through the event bus, one goroutine and buffered channel per subscriber.',
+   '**Between API replicas:** PostgreSQL `LISTEN/NOTIFY` on the channel `raasta_events`, used by `relay.Relay`. Events from another replica go to the local WebSocket hub only, so audit, alerts, ETA and notifications still run once.',
    '**Maps:** the browser loads the Google Maps JavaScript API directly; route geometry comes from our backend.'])
 
 H('3.5 Justification')
@@ -150,14 +153,17 @@ TABLE([
 H('3.6 How the Code Reflects the Style')
 B(['`events/bus.go` provides `Subscribe(topic, handler)` and `Publish(event)`.',
    'Services only call `Publish`; no service imports `ws`, `alerts`, `eta`, `notify` or `audit`.',
-   '`cmd/api/main.go` is the only place where subscribers are wired to topics.'])
+   '`cmd/api/main.go` is the only place where subscribers are wired to topics.',
+   'Scaling out did not change the style: `relay/relay.go` is one more subscriber, and the publishers do not know it exists.'])
 
 H('3.7 Advantages and Limitations')
 P('**Advantages:** loose coupling between producers and consumers, real-time UI, easy to extend, events double as an audit trail.')
 P('**Limitations:** harder to trace and debug; the in-process bus loses queued events on a crash (acceptable for a prototype; '
   'Azure Service Bus would fix it); views are eventually consistent; ordering is guaranteed per subscriber only. '
-  'Because the bus is in-process, live events do not cross API replicas: with more than one replica a tracking page may miss some rider updates. '
-  'The demo runs on one replica; a shared channel (PostgreSQL LISTEN/NOTIFY or Azure Web PubSub) would remove this limit.')
+  'PostgreSQL NOTIFY is fire-and-forget, so a replica that is reconnecting to the database misses the events sent in the meantime (the browser '
+  'catches up when it refetches). The load test on Azure first showed that live events did not cross API replicas: with several replicas a '
+  'tracking page missed some rider updates. This was fixed with the LISTEN/NOTIFY relay (section 3.4), which needs no new Azure service. '
+  'A check with 3 replicas showed that 8 of 8 tracking pages received 20 of 20 rider updates.')
 
 # ------------------------------------------------------------------
 TASK('TASK 4: Design Patterns')
@@ -166,7 +172,7 @@ TABLE([
     ['Pattern', 'Category', 'Where (backend/internal/)'],
     ['Factory Method', 'Creational', '`pricing/factory.go`, `pricing/calculators.go`'],
     ['Adapter', 'Structural', '`geo/provider.go`, `geo/simple_adapter.go`, `geo/osrm_adapter.go`'],
-    ['Observer', 'Behavioural', '`events/bus.go`, wired in `cmd/api/main.go`'],
+    ['Observer', 'Behavioural', '`events/bus.go`, wired in `cmd/api/main.go`; `relay/relay.go` across replicas'],
     ['State', 'Behavioural', '`order/state.go`, used by `order/service.go`'],
     ['Strategy', 'Behavioural', '`assignment/strategy.go`, `nearest.go`, `leastloaded.go`, `zone.go`'],
 ], [2000, 1600, 5426])
@@ -226,7 +232,8 @@ H('4.3 Observer (Behavioural)')
 P('**Problem:** many parts must react to the same change (live UI, alerts, ETA, audit, notifications) without the publisher knowing them.')
 P('**Why suitable:** it is the code-level form of our event-driven architecture. Publishers call `Publish`; subscribers register in one place.')
 P('**Implementation:** `events.Bus` is the subject. Each `Subscribe` call gets its own buffered channel and goroutine, so a slow subscriber '
-  'does not block the request and each subscriber receives events in publish order.')
+  'does not block the request and each subscriber receives events in publish order. `relay.Relay` is one more observer: it forwards events to '
+  'the other API replicas through PostgreSQL LISTEN/NOTIFY and gives their events to the local `ws.Hub`.')
 IMG('class-pattern-observer', 'Observer: event bus')
 LABEL('CODE:')
 CODE('''
@@ -355,6 +362,9 @@ TABLE([
 P('**Breaking point:** p95 stayed between 94 and 112 ms up to 525 users and 630 requests per second. It crossed 300 ms only at about '
   '650 users and 800 requests per second, with no failed requests. At that point each API replica used at most half of its CPU and the database '
   'peaked at 59% CPU, while the test laptop was receiving about 10 MB/s. The limit reached was most likely the laptop\'s connection, not Azure.')
+P('**Found and fixed:** while the API ran on 5 replicas, a tracking page only received rider updates handled by its own replica, because the event '
+  'bus was in-process. The `relay.Relay` subscriber (PostgreSQL LISTEN/NOTIFY) fixed this. `loadtest/verify-relay.js` then ran against Azure with 3 replicas: '
+  '8 public tracking sockets each received all 20 rider location updates, and no request failed.')
 IMG('/tmp/claude-1000/s/829369019738/scratchpad/rep/img/grafana-stress-dashboard.png', 'Grafana dashboard of the stress test on Azure', max_h_in=7.8)
 
 # ------------------------------------------------------------------
