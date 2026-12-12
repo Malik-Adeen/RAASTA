@@ -8,6 +8,7 @@ PROFILE="${1:-smoke}"; shift || true
 docker compose up -d influxdb grafana >/dev/null
 for _ in $(seq 1 30); do curl -sf http://localhost:8086/ping >/dev/null && break; sleep 1; done
 STAMP="$(date +%Y%m%d-%H%M%S)"
+mkdir -p "$(dirname "$0")/results"
 echo "k6 $PROFILE -> ${BASE_URL:-http://localhost:8080}   dashboard: http://localhost:3000"
 docker compose run --rm -u "$(id -u):$(id -g)" \
   -e PROFILE="$PROFILE" \
