@@ -37,10 +37,11 @@ export function setup() {
   const h = { headers: { Authorization: `Bearer ${disp}` } };
   const order = http.get(`${API}/orders?status=in_transit,out_for_delivery,picked_up&limit=50`, h).json('items')
     .find((o) => o.riderId);
-  const riders = http.get(`${API}/riders`, h).json('items') || http.get(`${API}/riders`, h).json();
-  const rider = riders.find((r) => r.id === order.riderId);
-  console.log(`order ${order.trackingId} rider ${rider.email}`);
-  return { trackingId: order.trackingId, orderId: order.id, from: order.pickup, riderToken: login(rider.email) };
+  const rider = http.get(`${API}/riders`, h).json('items').find((r) => r.id === order.riderId);
+  // Seeded rider emails are the name in lower case with dots (backend/cmd/seed).
+  const email = `${rider.name.toLowerCase().split(/\s+/).join('.')}@raasta.pk`;
+  console.log(`order ${order.trackingId} rider ${email}`);
+  return { trackingId: order.trackingId, orderId: order.id, from: order.pickup, riderToken: login(email) };
 }
 
 export function watch(data) {

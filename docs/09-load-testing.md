@@ -77,7 +77,7 @@ Live API in UAE North (Container Apps 0.5 vCPU / 1 GiB, 1 to 5 replicas, HTTP sc
 
 Replicas scaled 1 → 3 → 4 → 5 between 06:34 and 06:37 (Azure Monitor), which shows the autoscale rule working. Full 30 s table, Azure Monitor table, screenshots and summary JSON: `docs/evidence/`.
 
-**Found during the run, then fixed: live events did not cross replicas.** The event bus and WebSocket hub are in-process, so with more than one replica a tracking page only got events for rider pings that landed on its own replica. Fixed the same day with `relay/relay.go` (Postgres `LISTEN/NOTIFY`, see 03 and DECISIONS). `loadtest/verify-relay.js` checks it: 8 tracking sockets, 20 pings, every socket must get all 20. The sign-in and tracking rate limits are still counted per replica (in memory), so with N replicas the real limit is up to N times the setting.
+**Found during the run, then fixed: live events did not cross replicas.** The event bus and WebSocket hub are in-process, so with more than one replica a tracking page only got events for rider pings that landed on its own replica. Fixed the same day with `relay/relay.go` (Postgres `LISTEN/NOTIFY`, see 03 and DECISIONS). `loadtest/verify-relay.js` checks it: 8 tracking sockets, 20 pings, every socket must get all 20. On Azure with 3 replicas (12 Dec, 07:24 UTC), all 8 sockets got 20 of 20 and no request failed. The sign-in and tracking rate limits are still counted per replica (in memory), so with N replicas the real limit is up to N times the setting.
 
 After the run: `TRACK_RATE_PER_MIN` back to 120, database reseeded (146 k6 orders removed; 40 seed orders, 12 users), admin and dispatcher sign-in checked on the live API.
 
