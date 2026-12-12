@@ -7,6 +7,9 @@ Update at the end of every session.
 - 2026-11-23 Dashboard design approved (Dispatch dashboard v2, light).
 - 2026-11-23 Docs scaffold created (this folder).
 
+## Done (12 Dec)
+- **Live on Azure.** Web https://blue-glacier-0bd551e00.3.azurestaticapps.net , API https://raasta-api.victoriousglacier-48bc9e66.uaenorth.azurecontainerapps.io (UAE North; Postgres B1ms; image from GHCR via `.github/workflows/api-image.yml`). Seeded (40 orders, 9 riders, password `raasta-demo-123`). Checked: `/healthz` db ok; login 200 for admin, dispatcher, customer, rider (~0.2 s from Pakistan); CORS allows only the SWA origin + localhost; WebSocket `rider.location` reaches the dispatcher 62 ms after the ping; public tracking page renders map, timeline and rider photo with no console errors. Not yet clicked through as a signed-in user in a browser. Maps key not locked yet (by choice, until after the demo). Details in 08.
+
 ## Done (11 Dec)
 - Root `README.md` for the public GitHub repo: light/dark banner (`docs/readme/`), badges, 7 app screenshots captured from the running app (`docs/screenshots/*.webp`), Mermaid event-flow and state diagrams, UML gallery, run steps, local k6 results. Found while capturing: the rider task page (`/rider/task/:id`) is wider than a 390 px phone screen (step tracker and status pill clipped on the right).
 - k6 load testing with live Grafana dashboards (local, before Azure): `loadtest/main.js` (scenarios `browse`, `track` + WebSocket latency, `riders`, `book` full lifecycle with photos and OTP; profiles `smoke`, `demo`, `load`; one login per account in `setup()`), `loadtest/run.sh`, `loadtest/docker-compose.yml` (InfluxDB 1.8 + Grafana 13.4 with a provisioned "Raasta — k6 load test" dashboard; k6 2.4.0 in Docker). Run on Omarchy against the local API (seeded, `TRACK_RATE_PER_MIN=0`): smoke, demo and load all pass every threshold; load = 230 VUs, 64,797 requests, p95 8.4 ms, 0% failed, WS event p95 7 ms, 230 deliveries through the full State machine (table in 09). Summaries in `loadtest/results/`.
@@ -67,16 +70,15 @@ Update at the end of every session.
 - Nothing open locally. Pre-Azure verification done 3 Dec (see Done).
 
 ## Next
-1. Azure deployment (separate thread), following the runbook in `08-deployment-azure.md`. Needs: a GitHub repo for the image (this folder is **not a git repository yet**; `.gitignore` files are in place so `.env` / `.env.local` stay out), Azure sign-in, budget alerts on day one.
-2. After deploy: lock the Maps key to the Static Web Apps domain (08, security checklist); set `ALLOWED_ORIGINS` to that domain.
-3. k6 `load` profile against Azure (`BASE_URL=https://<api> ./run.sh load`, raise `TRACK_RATE_PER_MIN` for the run), then summary JSON + Grafana screenshots into `docs/evidence/`.
+1. Sign in on the live site as each role and click through the demo flow once (Sunday), and check the Maps Demo Key quota on the SWA domain.
+2. Optional after the demo: lock the Maps key to the Static Web Apps domain (08, security checklist).
+3. k6 stress run against Azure (~10 min, stop when p95 > 300 ms; raise `TRACK_RATE_PER_MIN` and set `LOGIN_RATE_PER_MIN=0` for the run, then back to 10), then summary JSON + Grafana screenshots into `docs/evidence/`. Reseed afterwards.
 4. Report: fill names, screenshots, k6 results and Azure URL into `docs/report/Raasta-Report.docx`; viva prep.
 5. Still to ask the instructor: three or five UML diagrams? (All five kinds are drawn.)
 
 ## Blockers / open questions
 - `-race` needs CGO (gcc) on Windows; tests run without it here.
 - UML count (3 vs 5): instructor question.
-- No git repository yet: needed before the image can be pushed to GHCR.
 
 ## Timeline (deadline 12 Dec)
 | Dates | Goal |

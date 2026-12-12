@@ -17,6 +17,30 @@ Possible saving: Azure for Students lists 12-month free amounts for new customer
 
 Leftover credit (~$25–30) is headroom for the k6 run (scale-out to 5 replicas for an hour costs cents) and for mistakes.
 
+## Live deployment (12 Dec 2026)
+| Piece | Where |
+|---|---|
+| Frontend | https://blue-glacier-0bd551e00.3.azurestaticapps.net (Static Web Apps Free, `raasta-web`, East Asia; SWA has no Central India / UAE region, it is a global CDN anyway) |
+| API | https://raasta-api.victoriousglacier-48bc9e66.uaenorth.azurecontainerapps.io (`raasta-api` in env `raasta-env`, **UAE North**, Consumption-only, 0.5 vCPU / 1 GiB, min 1 / max 5, HTTP scale rule 50 concurrent requests, liveness + readiness on `/healthz`) |
+| Database | `raasta-pg-96f1b4` PostgreSQL 16 Flexible, Burstable B1ms, 32 GB, **UAE North**, DB `raasta`; firewall: Azure services + the dev machine IP; `azure.extensions = PGCRYPTO` |
+| Image | `ghcr.io/malik-adeen/raasta-api` (public), built by `.github/workflows/api-image.yml` on push to `backend/**`; tags `latest` and `<UTC time>-<sha>` |
+| Logs | Log Analytics `raasta-logs-uae`, daily cap 0.1 GB |
+| Subscription | Azure for Students (~USD 100 credit, no card: Azure stops resources when the credit runs out instead of charging) |
+
+Secrets (DB admin password, JWT secret) live only in `.env.azure` at the repo root (git-ignored) and as Container Apps secrets.
+
+What changed from the plan, and why:
+- **UAE North, not Central India.** Central India lists B1ms but creating it fails with `SkuNotAvailable` for this student subscription. UAE North accepted it, and the API was moved next to the DB (one region keeps DB round trips under a millisecond). From Pakistan UAE North is about as close as Central India.
+- **DB stays on PostgreSQL Flexible B1ms.** Azure for Students includes 750 h/month of B1MS + 32 GB storage free for 12 months, which covers one server running all month, so the DB line should be about $0 (check Cost Management after day 1). Cheaper options were worse: Postgres in a container loses data on restart (or needs Azure Files), and an outside free host (Neon etc.) breaks the "all on Azure" story and adds latency.
+- **Consumption-only environment, created with `--environment-mode ConsumptionOnly`.** The CLI now defaults new environments to "Express" (preview), which has no autoscaling yet; the k6 run needs scale-out to 5.
+- **pgcrypto** must be allow-listed on Azure (`az postgres flexible-server parameter set -n azure.extensions -v PGCRYPTO`) or migration 0001 fails.
+- **No budget alerts.** The Budgets API rejects this offer type; the student credit is a hard cap, so there is no overspend risk. Check the balance at https://www.microsoftazuresponsorships.com/balance.
+
+Redeploy:
+- API: push to `backend/**` (or run the `api-image` workflow), then `az containerapp update -g rg-raasta -n raasta-api --image ghcr.io/malik-adeen/raasta-api:<tag>`.
+- Frontend: `cd frontend && VITE_API_BASE=<api url> npm run build && npx @azure/static-web-apps-cli deploy ./dist --deployment-token "$(az staticwebapp secrets list -g rg-raasta -n raasta-web --query properties.apiKey -o tsv)" --env production`.
+- Reseed: `cd backend && source ../.env.azure && DATABASE_URL="postgres://$PG_ADMIN:$PG_PASSWORD@$PG_SERVER.postgres.database.azure.com:5432/raasta?sslmode=require" SEED_PASSWORD=$SEED_PASSWORD go run ./cmd/seed -reset` (needs your current IP in the DB firewall).
+
 ## Why this over a single VM
 A single Linux VM running Go + Postgres + Caddy (B2als v2: $0.0246/h + E4 disk $2.64/mo + public IP $0.005/h ≈ $17 for 3 weeks) is cheaper and simpler. Container Apps wins for this project because:
 - The k6 demo shows **replicas scaling out** live, which backs the architecture and NFR claims.
@@ -28,9 +52,9 @@ Fallback if credit runs low: move the API + Postgres onto one B2als v2 VM with d
 - Keep **min replicas = 1**. Scale-to-zero breaks open WebSockets and adds cold starts in the demo.
 - Do not use Container Apps **Dedicated / workload profiles** — they add a $0.10/h management fee (~$73/month).
 - Do not create ACR, Application Gateway, Front Door or a NAT gateway.
-- Budget alerts at **$30** and **$45** in Cost Management on day one.
+- Budget alerts were planned at $30 / $45, but the Budgets API rejects the Azure for Students offer; the credit is a hard cap instead (see Live deployment).
 - One resource group `rg-raasta`; delete it after grading.
-- Region: Central India (lowest latency from Pakistan among priced regions). If the student subscription's region policy blocks it, use UAE North or the nearest allowed region and re-check prices.
+- Region: planned Central India; **deployed in UAE North** because Central India refused B1ms for this subscription (see Live deployment).
 - Secrets as Container Apps secrets. CORS: Static Web Apps domain + localhost only.
 - Postgres: firewall allows only Azure services + your IP; SSL required.
 
@@ -38,7 +62,7 @@ Fallback if credit runs low: move the API + Postgres onto one B2als v2 VM with d
 - Use the **Maps Demo Key** (no credit card; personal Gmail account; daily limit; Maps JS rendering, markers, polylines, styling; no Directions/Routes).
 - Test the demo flow the day before; if the daily limit is hit the map pauses until the next day.
 
-## Deploy runbook (prepared 3 Dec, not yet run)
+## Deploy runbook (prepared 3 Dec, run 12 Dec; see "Live deployment" above for what differed)
 Artifacts:
 - API image: `backend/Dockerfile`, built with `--build-arg VERSION=<date-or-commit>` (shown by `/healthz` and the first log line, so you can tell which build is live) → push to GitHub Container Registry (`ghcr.io/<user>/raasta-api:<tag>`).
 - Frontend: `cd frontend && VITE_API_BASE=https://<api-app>.<region>.azurecontainerapps.io npm run build` → upload `dist/` to Static Web Apps (`swa deploy` or `az staticwebapp`). `staticwebapp.config.json` is copied into `dist/` from `public/`.
