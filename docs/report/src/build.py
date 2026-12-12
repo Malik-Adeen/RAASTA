@@ -14,8 +14,11 @@ def must(old, new, count=1):
 # ---------- cover page ----------
 must('<w:r><w:t>Lab</w:t></w:r><w:r><w:rPr><w:spacing w:val="1"/></w:rPr><w:t xml:space="preserve"> </w:t></w:r><w:r><w:t>Journal-</w:t></w:r><w:r w:rsidR="00561F8B"><w:rPr><w:spacing w:val="-5"/></w:rPr><w:t>01</w:t></w:r>',
      '<w:r><w:t>Project Report</w:t></w:r>')
-must('<w:t>STUDENT NAME</w:t>', '<w:t>[Student 1 Name]  |  [Student 2 Name]  |  [Student 3 Name]</w:t>')
-must('<w:t>Enrollment</w:t>', '<w:t>[Enrollment 1]  |  [Enrollment 2]  |  [Enrollment 3]</w:t>')
+must('<w:t>STUDENT NAME</w:t>', '<w:t>' + '</w:t></w:r><w:r><w:br/></w:r><w:r><w:t>'.join([
+    'Malik Adeen Rizwan  (01-134232-095)', 'Muhammed Waiz Ahemd  (01-134232-142)', 'Muhammed Anas Gillani  (01-134232-112)']) + '</w:t>')
+must('<w:t>Enrollment</w:t>', '<w:t></w:t>')
+must('<w:t>BSCS-</w:t></w:r><w:r w:rsidR="00561F8B"><w:rPr><w:rFonts w:ascii="Times New Roman"/><w:b/><w:spacing w:val="-5"/></w:rPr><w:t>1C</w:t>',
+     '<w:t>BSCS</w:t></w:r><w:r w:rsidR="00561F8B"><w:rPr><w:rFonts w:ascii="Times New Roman"/><w:b/><w:spacing w:val="-5"/></w:rPr><w:t></w:t>')
 
 # ---------- page 2 ----------
 must('<w:t>Lab</w:t></w:r><w:r><w:rPr><w:rFonts w:ascii="Times New Roman"/><w:b/><w:spacing w:val="-1"/><w:sz w:val="36"/></w:rPr><w:t xml:space="preserve"> </w:t></w:r><w:r w:rsidR="00561F8B"><w:rPr><w:rFonts w:ascii="Times New Roman"/><w:b/><w:spacing w:val="-5"/><w:sz w:val="36"/></w:rPr><w:t>#01</w:t>',
