@@ -100,6 +100,8 @@ Any authenticated user; every call is scoped to the caller's own user id. In pra
 
 ## WebSocket `/ws?token=...` (or `?trackingId=` for public tracking)
 Server → client message: `{ "type": string, "payload": object, "ts": RFC3339 }`
+
+A socket gets the same events whichever API replica it is connected to: `relay/relay.go` forwards events between replicas through Postgres `LISTEN/NOTIFY` (see 03).
 | type | payload |
 |---|---|
 | order.created | order summary |

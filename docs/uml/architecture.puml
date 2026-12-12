@@ -33,6 +33,7 @@ node "Go API (Azure Container Apps)" as API {
   component "ETAService\n(publishes\norder.eta_changed)" as ETA $OBSERVER
   component "NotificationService\n(publishes\nnotification.created)" as NT $OBSERVER
   component "AuditLog" as AU $OBSERVER
+  component "relay.Relay\n(other replicas)" as RL $OBSERVER
   component "store\n(repositories)" as ST $SERVICE
 }
 database "PostgreSQL 16\n(Azure Flexible Server)" as DB
@@ -48,6 +49,9 @@ BUS .down.> AL : order.status_changed,\norder.assigned, order.eta_changed
 BUS .down.> ETA : rider.location
 BUS .down.> NT : order.status_changed,\norder.assigned
 BUS .down.> AU : every event except\nnotification.created
+BUS .down.> RL : same events\nas ws.Hub
+RL .down.> DB : pg_notify /\nLISTEN raasta_events
+RL .left.> WS : events from\nother replicas
 WS -up-> UI : WebSocket /ws
 AU -right-> ST : order_events
 ST -down-> DB : pgx
@@ -57,5 +61,7 @@ legend right
   Dotted arrow = asynchronous event (goroutine per subscriber)
   Alert, ETA and Notification services publish back onto the bus.
   Publishers never reference subscribers.
+  Container Apps runs 1-5 replicas of this node;
+  Relay links their hubs through PostgreSQL.
 endlegend
 @enduml

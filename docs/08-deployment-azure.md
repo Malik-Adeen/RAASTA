@@ -43,7 +43,7 @@ Redeploy:
 
 ## Why this over a single VM
 A single Linux VM running Go + Postgres + Caddy (B2als v2: $0.0246/h + E4 disk $2.64/mo + public IP $0.005/h ≈ $17 for 3 weeks) is cheaper and simpler. Container Apps wins for this project because:
-- The k6 demo shows **replicas scaling out** live, which backs the architecture and NFR claims.
+- The k6 demo shows **replicas scaling out** live, which backs the architecture and NFR claims. Live events reach every replica's WebSockets through `relay/relay.go` (Postgres LISTEN/NOTIFY, no extra Azure service, no extra cost). Demo-day script: `10-demo-load-test.md`.
 - Managed Postgres keeps data across restarts and gives backups. No server patching.
 - Both fit the budget; the difference is about $7.
 Fallback if credit runs low: move the API + Postgres onto one B2als v2 VM with docker compose.

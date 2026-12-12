@@ -16,8 +16,10 @@ Inside the Go service, code is layered: **handlers → services → repositories
        │ Maps JS API             │      ┌─────▼──────┐                  │────────┘
        ▼                         │      │ Event Bus  │                  │
  Google Maps (tiles)             │      └─┬──┬──┬──┬─┘  subscribe       │
-                                 │   WS hub Alerts ETA Notify Audit     │
+                                 │   WS hub Alerts ETA Notify Audit Relay│
                                  └──────────────────────────────────────┘
+ Relay: pg_notify on channel raasta_events ──▶ PostgreSQL ──▶ LISTEN on every
+ other replica ──▶ that replica's WS hub (only the hub, never its bus)
  k6 (laptop) ── REST + WS load, rider location pings ──▶ API
 ```
 
@@ -31,6 +33,7 @@ Inside the Go service, code is layered: **handlers → services → repositories
 | AssignmentService | Picks a rider using the current Strategy. |
 | EventBus | In-process publish/subscribe (Observer). Topic per event type. |
 | WebSocket hub | Subscriber; fans events out to connected clients filtered by role/order. |
+| Relay (`relay/relay.go`) | Subscriber; carries every event the hub gets to the other API replicas through PostgreSQL `LISTEN/NOTIFY` (channel `raasta_events`), and hands events from other replicas to the local hub only. Needed because Container Apps runs 1 to 5 replicas and a browser's WebSocket stays on one of them: without it a tracking page missed rider pings that landed on another replica (found in the Azure k6 run, 12 Dec). Each process has a random origin id and skips its own notifications; remote events never go back on the local bus, so audit, alerts, ETA and notifications still run once, on the replica that published. NOTIFY payloads are capped at 8000 bytes; every Raasta event is far smaller (an oversize one is logged and not relayed). |
 | AlertService | Subscriber (`order.status_changed`, `order.assigned`, `order.eta_changed`); turns failures, delays, unassigned orders into alerts (`alert.raised`) and closes them when the cause goes away (`alert.resolved`). |
 | ETAService | Subscriber; recomputes ETA on location updates. |
 | NotificationService | Subscriber (`notify/notify.go`, implemented). On `order.assigned` and `order.status_changed` it writes an in-app notification for the order's customer (`notifications` table), publishes `notification.created` for the hub to push to that user only, and calls a stub `EmailSender` (log only) for out_for_delivery, delivered and failed. Orders without a customer-role user are skipped. |
@@ -61,12 +64,13 @@ Inside the Go service, code is layered: **handlers → services → repositories
 - Services only call `Publish`. No service imports `ws`, `alerts`, `eta`, `notify` or `audit`.
 - `cmd/api/main.go` is the only place that wires subscribers to topics.
 - Events for one order are delivered to a subscriber in publish order (one channel per subscriber).
+- Across replicas, `relay.Relay` extends the bus to every hub: one extra `pg_notify` per event on the publishing replica, one `LISTEN` connection per replica. Postgres delivers notifications in commit order per sender, so one order's events still arrive in order.
 
 ## Advantages
 Loose coupling between producers and consumers; real-time UI; easy to extend; events double as an audit trail.
 
 ## Limitations
-Harder to trace and debug; in-process bus loses events on crash (acceptable for prototype; a broker like Azure Service Bus would fix it); eventual consistency between views; ordering must be handled per order.
+Harder to trace and debug; in-process bus loses events on crash, and NOTIFY is fire-and-forget (a replica that is reconnecting misses what was sent meanwhile; the browser refetches on reconnect) — acceptable for the prototype, a broker like Azure Service Bus would fix both; eventual consistency between views; ordering must be handled per order.
 
 ## Tech stack
 - Backend: Go 1.23+ (built with 1.27), standard-library `net/http` `ServeMux` routing, `pgx/v5`, `coder/websocket`, `golang-jwt/jwt/v5` (HS256), `golang.org/x/crypto/bcrypt`. No web framework.
@@ -91,6 +95,7 @@ backend/
     admin/         hubs, zones, reports/KPIs
     ws/            websocket hub (Observer subscriber)
     events/        bus.go (Observer), event types
+    relay/         relay.go: bus events to and from the other replicas (Postgres LISTEN/NOTIFY)
     order/         order.go, state.go (State), contracts.go (Repository/Quoter/Publisher interfaces), service.go (OrderService)
     pricing/       factory.go (Factory Method), calculators
     assignment/    strategy.go (Strategy), nearest.go, leastloaded.go, zone.go

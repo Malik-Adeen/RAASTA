@@ -21,6 +21,7 @@ Groups of 3; every member must be able to explain the whole system in the viva.
    - Frontend look and screens → `docs/07-ui-spec.md`
    - Azure hosting + budget → `docs/08-deployment-azure.md`
    - k6 load test → `docs/09-load-testing.md`
+   - Demo-day live load test script → `docs/10-demo-load-test.md`
    - UML (PlantUML) → `docs/uml/README.md`
 
 ## Hard rules

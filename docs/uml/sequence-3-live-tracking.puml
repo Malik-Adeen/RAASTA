@@ -60,5 +60,11 @@ loop every few seconds while parcel is active
     WS ->> UI : update ETA
   end
 end
+note over WS, DB
+  Several API replicas: the page's socket may sit on another
+  replica. relay.Relay (also a bus subscriber) sends each event
+  with pg_notify; the other replicas LISTEN and hand it to their
+  own ws.Hub, which pushes it the same way.
+end note
 note over UI : Map and ETA update\nwithout a page refresh.\nDispatcher map gets the\nsame WebSocket messages.
 @enduml

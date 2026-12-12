@@ -52,6 +52,7 @@ package "subscribers" {
   class ETAService $OBSERVER
   class NotificationService $OBSERVER
   class AuditLog $OBSERVER
+  class "relay.Relay" as Relay $OBSERVER
 }
 
 class "store" as Store <<PostgreSQL repositories>> $SERVICE
@@ -77,11 +78,14 @@ Bus --> AlertService
 Bus --> ETAService
 Bus --> NotificationService
 Bus --> AuditLog
+Bus --> Relay
+Relay --> WSHub : other replicas' events
 
 OrderService ..> Store
 RiderService ..> Store
 AuditLog ..> Store
 NotificationService ..> Store
+Relay ..> Store : LISTEN/NOTIFY
 
 legend right
   |= Colour |= Pattern |

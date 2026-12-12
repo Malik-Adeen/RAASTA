@@ -48,6 +48,11 @@ package "Subscribers (ConcreteObservers)" {
   class ETAService $OBSERVER
   class NotificationService $OBSERVER
   class AuditLog $OBSERVER
+  class "relay.Relay" as Relay $OBSERVER {
+    -origin: string
+    +Handle(e Event)  {pg_notify}
+    +Run(ctx)  {LISTEN raasta_events}
+  }
 }
 
 OrderService --> Bus : Publish
@@ -59,6 +64,8 @@ Handler <|.. AlertService
 Handler <|.. ETAService
 Handler <|.. NotificationService
 Handler <|.. AuditLog
+Handler <|.. Relay
+Relay --> WSHub : events from\nother replicas
 
 note "AlertService, ETAService and NotificationService also publish\n(alert.raised, alert.resolved, order.eta_changed,\nnotification.created). notification.created goes to WSHub only\n(delivered to the addressed user's socket; not audited)." as N2
 
