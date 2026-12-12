@@ -46,7 +46,7 @@ class gridRouter <<Adaptee>> $ADAPTER {
   +Haversine(a, b Point) float64
 }
 class osrmClient <<Adaptee>> $ADAPTER {
-  +GetRoute(coords string) OSRMResponse
+  +GetRoute(ctx, coords string) (osrmResponse, error)
 }
 
 OrderService --> Provider : route geometry

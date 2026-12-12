@@ -1,3 +1,4 @@
+SHOTS = os.environ.get('REPORT_SHOTS', '/tmp/claude-1000/s/829369019738/scratchpad/rep/img')
 # Report body. Uses the builders defined in build.py.
 
 TASK('TASK 1: Requirements Analysis')
@@ -60,7 +61,7 @@ TABLE([
     ['NFR6', 'Cost', 'Total Azure spend within USD 50 for the evaluation window.'],
     ['NFR7', 'Portability', 'Database and API run locally with Docker Compose using the same image as Azure.'],
 ], [900, 1700, 6426])
-P('**Result:** NFR1 and NFR2 are met. The system is live on Azure, and under a k6 stress test of up to 665 users the whole-run p95 was 148 ms with 0% failed requests (section 5.6).')
+P('**Result:** NFR1 and NFR2 are met: the system is live on Azure, and a k6 test of up to 665 users gave p95 148 ms with 0% failures (section 5.5).')
 
 H('1.6 Scope and Major Features')
 P('**In scope:** booking with live price quote, public tracking with live map, manual and automatic rider assignment, rider workflow '
@@ -71,43 +72,41 @@ P('**Out of scope:** real payment gateway, SMS gateway, multi-stop route optimis
 
 # ------------------------------------------------------------------
 TASK('TASK 2: UML Diagrams (PlantUML)')
-P('All diagrams are written in PlantUML (sources in `docs/uml/`). Large diagrams are split into focused views. '
-  'Colours mark design patterns consistently: purple = State, green = Factory Method, amber = Adapter, blue = Observer, pink = Strategy, grey = service.')
+P('All diagrams are PlantUML (`docs/uml/`) and use the class, method and state names of the code. Colours mark patterns: '
+  'purple = State, green = Factory Method, amber = Adapter, blue = Observer, pink = Strategy, grey = service.')
 
 H('2.1 Use Case Diagrams')
-P('One diagram per actor. Every use case is implemented and carries its FR number.')
-IMG('use-case-1-customer', 'Use cases: Customer', max_h_in=6.0)
-IMG('use-case-2-rider', 'Use cases: Rider', max_h_in=6.5)
-IMG('use-case-3-dispatcher', 'Use cases: Dispatcher', max_h_in=8.0)
-IMG('use-case-4-admin', 'Use cases: Admin (inherits every Dispatcher use case)')
+P('One diagram per actor; every use case is implemented and carries its FR number.')
+IMG('use-case-1-customer', 'Use cases: Customer', max_h_in=4.6)
+IMG('use-case-2-rider', 'Use cases: Rider', max_h_in=5.3)
+IMG('use-case-4-admin', 'Use cases: Admin (inherits every Dispatcher use case, Figure 4)', max_h_in=2.8)
+IMG('use-case-3-dispatcher', 'Use cases: Dispatcher', max_h_in=6.2)
 
 H('2.2 Class Diagrams')
-P('The overview shows the layers (handlers, services, event bus, subscribers, store). The domain model shows the entities stored in PostgreSQL. '
-  'The class diagram of each pattern appears with that pattern in Task 4.')
+P('The overview shows the layers; the domain model shows the PostgreSQL entities. Each pattern\'s class diagram is in Task 4.')
 IMG('class', 'Class overview of the Go backend')
 IMG('class-domain', 'Domain model')
 
 H('2.3 Sequence Diagrams')
 IMG('sequence-1-book', 'Sequence 1: book a parcel (Adapter, Factory Method, Observer)')
-IMG('sequence-2-assign-and-status', 'Sequence 2: auto-assign a rider and update status (Strategy, State, Observer)')
+IMG('sequence-2-assign-and-status', 'Sequence 2: auto-assign a rider and update status (Strategy, State, Observer)', max_h_in=5.0)
 IMG('sequence-3-live-tracking', 'Sequence 3: live tracking over WebSocket')
 
-H('2.4 Activity Diagram')
-IMG('activity-delivery', 'Delivery flow with failure, reschedule and return branches', max_h_in=8.0)
+H('2.4 State Diagram')
+IMG('state-parcel', 'Parcel lifecycle (implemented with the State pattern)', max_h_in=4.6)
 
-H('2.5 State Diagram')
-IMG('state-parcel', 'Parcel lifecycle (implemented with the State pattern)', max_h_in=7.5)
+H('2.5 Activity Diagram')
+IMG('activity-delivery', 'Delivery flow with failure, reschedule and return branches', max_h_in=8.0)
 
 # ------------------------------------------------------------------
 TASK('TASK 3: Architecture Design')
 
 H('3.1 Architecture Style')
-P('Raasta uses an **Event-Driven Architecture** with layered internals. Every state change (order booked, rider assigned, status changed, '
-  'location updated, photo added) is published as a domain event on an in-process event bus. Independent subscribers react to it: '
-  'the WebSocket hub pushes it to browsers, the alert service raises or closes alerts, the ETA service recalculates arrival time, '
-  'the notification service informs the customer, and the audit log stores it. Inside the Go service, requests flow '
-  'handlers → services → repositories. When Azure runs several copies (replicas) of the API, a relay subscriber carries each event '
-  'to the other replicas through PostgreSQL LISTEN/NOTIFY, so every browser gets every live update whichever replica it is connected to.')
+P('Raasta uses an **Event-Driven Architecture** with layered internals. Every state change (booked, assigned, status changed, '
+  'location, photo) is published as an event on an in-process bus. Independent subscribers react: the WebSocket hub pushes it to browsers, '
+  'alerts are raised or closed, the ETA is recalculated, the customer is notified and the audit log stores it. Inside the Go service, '
+  'requests flow handlers → services → repositories. With several API replicas, a relay subscriber copies events between them through '
+  'PostgreSQL LISTEN/NOTIFY.')
 
 H('3.2 Architecture Diagram')
 IMG('architecture', 'Event-driven architecture of Raasta', max_h_in=6.5)
@@ -136,7 +135,7 @@ H('3.4 Communication Between Components')
 B(['**Browser → API:** REST over HTTPS with a JWT bearer token.',
    '**API → Browser:** WebSocket (`/ws`) messages `{type, payload, ts}`.',
    '**Inside the API:** synchronous calls handler → service → repository; asynchronous fan-out through the event bus, one goroutine and buffered channel per subscriber.',
-   '**Between API replicas:** PostgreSQL `LISTEN/NOTIFY` on the channel `raasta_events`, used by `relay.Relay`. Events from another replica go to the local WebSocket hub only, so audit, alerts, ETA and notifications still run once.',
+   '**Between API replicas:** `relay.Relay` uses PostgreSQL `LISTEN/NOTIFY` (channel `raasta_events`). Remote events go to the local WebSocket hub only, so audit, alerts, ETA and notifications run once.',
    '**Maps:** the browser loads the Google Maps JavaScript API directly; route geometry comes from our backend.'])
 
 H('3.5 Justification')
@@ -158,12 +157,8 @@ B(['`events/bus.go` provides `Subscribe(topic, handler)` and `Publish(event)`.',
 
 H('3.7 Advantages and Limitations')
 P('**Advantages:** loose coupling between producers and consumers, real-time UI, easy to extend, events double as an audit trail.')
-P('**Limitations:** harder to trace and debug; the in-process bus loses queued events on a crash (acceptable for a prototype; '
-  'Azure Service Bus would fix it); views are eventually consistent; ordering is guaranteed per subscriber only. '
-  'PostgreSQL NOTIFY is fire-and-forget, so a replica that is reconnecting to the database misses the events sent in the meantime (the browser '
-  'catches up when it refetches). The load test on Azure first showed that live events did not cross API replicas: with several replicas a '
-  'tracking page missed some rider updates. This was fixed with the LISTEN/NOTIFY relay (section 3.4), which needs no new Azure service. '
-  'A check with 3 replicas showed that 8 of 8 tracking pages received 20 of 20 rider updates.')
+P('**Limitations:** harder to trace and debug; the in-process bus loses queued events on a crash (a durable broker such as Azure Service Bus would fix it); '
+  'views are eventually consistent; ordering is per subscriber only; NOTIFY is fire-and-forget, so a reconnecting replica misses events until the browser refetches.')
 
 # ------------------------------------------------------------------
 TASK('TASK 4: Design Patterns')
@@ -231,9 +226,8 @@ func (s *SimpleGridAdapter) Route(_ context.Context, from, to Point) (Route, err
 H('4.3 Observer (Behavioural)')
 P('**Problem:** many parts must react to the same change (live UI, alerts, ETA, audit, notifications) without the publisher knowing them.')
 P('**Why suitable:** it is the code-level form of our event-driven architecture. Publishers call `Publish`; subscribers register in one place.')
-P('**Implementation:** `events.Bus` is the subject. Each `Subscribe` call gets its own buffered channel and goroutine, so a slow subscriber '
-  'does not block the request and each subscriber receives events in publish order. `relay.Relay` is one more observer: it forwards events to '
-  'the other API replicas through PostgreSQL LISTEN/NOTIFY and gives their events to the local `ws.Hub`.')
+P('**Implementation:** `events.Bus` is the subject. Each `Subscribe` gets its own buffered channel and goroutine, so a slow subscriber '
+  'never blocks the request. `relay.Relay` is one more observer that forwards events to other replicas and hands theirs to the local `ws.Hub`.')
 IMG('class-pattern-observer', 'Observer: event bus')
 LABEL('CODE:')
 CODE('''
@@ -309,6 +303,8 @@ TABLE([
     ['Testing', 'Go unit and integration tests; k6 load tests with Grafana dashboards'],
 ], [1800, 7226])
 
+P('**Source code:** https://github.com/Malik-Adeen/RAASTA (`backend/` Go API, `frontend/` React app, `docs/uml/` PlantUML, `loadtest/` k6).')
+
 H('5.2 Core Functionality')
 B(['**Customer:** register, book a parcel with a live quote and map pin, see the tracking ID and delivery code, track live, receive notifications, cancel or reschedule.',
    '**Dispatcher:** dashboard with KPIs and alerts, orders table with filters, manual or strategy-based assignment, live map, area coverage, daily report.',
@@ -326,49 +322,30 @@ P('`go vet` and `go test ./...` pass for all backend packages, including store i
   '11 × 10 state/action pairs. The frontend passes type checking, linting and the production build.')
 
 LABEL('OUTPUT:')
-IMG('/tmp/claude-1000/s/829369019738/scratchpad/rep/img/shot-dispatch-light.png', 'Dispatcher dashboard: KPIs, alerts and live map')
-IMG('/tmp/claude-1000/s/829369019738/scratchpad/rep/img/shot-orders.png', 'Orders page with the detail panel and auto-assign by strategy')
-IMG('/tmp/claude-1000/s/829369019738/scratchpad/rep/img/shot-track.png', 'Public tracking page with live rider position and ETA')
-IMG('/tmp/claude-1000/s/829369019738/scratchpad/rep/img/shot-rider-tasks.png', 'Rider app: task list on a phone', max_h_in=5.0)
-IMG('/tmp/claude-1000/s/829369019738/scratchpad/rep/img/shot-areas.png', 'Area coverage and live rider map')
-IMG('/tmp/claude-1000/s/829369019738/scratchpad/rep/img/shot-reports.png', 'Daily report')
+IMG(SHOTS + '/shot-dispatch-light.png', 'Dispatcher dashboard: KPIs, alerts and live map', max_w_in=5.2)
+IMG(SHOTS + '/shot-orders.png', 'Orders page with the detail panel and auto-assign by strategy', max_w_in=5.2)
+IMG(SHOTS + '/shot-track.png', 'Public tracking page with live rider position and ETA', max_w_in=5.2)
+IMG(SHOTS + '/shot-rider-tasks.png', 'Rider app: task list on a phone', max_h_in=4.2)
+IMG(SHOTS + '/shot-reports.png', 'Daily report (FR18)', max_w_in=5.2)
 
-H('5.5 Deployment on Azure')
-P('The prototype is live at **https://blue-glacier-0bd551e00.3.azurestaticapps.net**. It runs on an Azure for Students subscription.')
-TABLE([
-    ['Part', 'Azure service', 'Setup'],
-    ['Frontend', 'Static Web Apps (Free)', 'React build served from a global CDN'],
-    ['API', 'Container Apps (Consumption), UAE North', '0.5 vCPU / 1 GiB per replica, autoscale 1 to 5 replicas on HTTP load, health checks on /healthz'],
-    ['Database', 'PostgreSQL Flexible Server B1ms, UAE North', 'PostgreSQL 16, SSL required, firewall limited to Azure services'],
-    ['Image', 'GitHub Container Registry', 'Built by GitHub Actions on every backend change'],
-], [1500, 3000, 4526])
-P('Secrets (database password, JWT key) are stored as Container Apps secrets and never committed. UAE North was used because Central India '
-  'refused the database size for this subscription. Estimated cost is about USD 25 to 30 for the evaluation window, within the credit (NFR6).')
-
-H('5.6 Load Testing (k6)')
-P('k6 simulated four kinds of users at once: dispatchers browsing orders, public tracking pages holding a WebSocket open, riders sending '
-  'location every 2 seconds, and customers booking parcels that were then assigned, picked up and delivered. The stress profile ramped up '
-  'to 665 virtual users over 8 minutes against the live Azure API. Results streamed into Grafana.')
+H('5.5 Deployment and Performance')
+P('The prototype is live at **https://blue-glacier-0bd551e00.3.azurestaticapps.net**: React on Azure Static Web Apps, the Go API as a '
+  'Docker image on Azure Container Apps (autoscale 1 to 5 replicas), and Azure PostgreSQL Flexible Server (B1ms). Secrets are Container Apps '
+  'secrets, never committed. Estimated cost is USD 25 to 30, within the USD 50 credit (NFR6).')
+P('NFR1 was checked with a k6 test against the live API: dispatchers, public tracking sockets, riders sending location every 2 s and '
+  'customers booking parcels, ramped to 665 virtual users over 8 minutes.')
 TABLE([
     ['Metric', 'Target (NFR1)', 'Result'],
-    ['Peak virtual users', '200', '665'],
-    ['Requests', '', '198,010 (peak about 800 per second)'],
-    ['p95 response time (whole run)', '< 300 ms', '148 ms'],
+    ['Peak virtual users', '200', '665 (198,010 requests, peak about 800/s)'],
+    ['p95 response time', '< 300 ms', '148 ms'],
     ['Failed requests', '< 1%', '0%'],
-    ['WebSocket event latency p95', '< 250 ms', '49 ms (18,140 events)'],
-    ['Deliveries completed during the test', '', '145'],
-    ['API replicas', '', 'Scaled 1 → 5 automatically'],
-], [3400, 1800, 3826])
-P('**Breaking point:** p95 stayed between 94 and 112 ms up to 525 users and 630 requests per second. It crossed 300 ms only at about '
-  '650 users and 800 requests per second, with no failed requests. At that point each API replica used at most half of its CPU and the database '
-  'peaked at 59% CPU, while the test laptop was receiving about 10 MB/s. The limit reached was most likely the laptop\'s connection, not Azure.')
-P('**Found and fixed:** while the API ran on 5 replicas, a tracking page only received rider updates handled by its own replica, because the event '
-  'bus was in-process. The `relay.Relay` subscriber (PostgreSQL LISTEN/NOTIFY) fixed this. `loadtest/verify-relay.js` then ran against Azure with 3 replicas: '
-  '8 public tracking sockets each received all 20 rider location updates, and no request failed.')
-IMG('/tmp/claude-1000/s/829369019738/scratchpad/rep/img/grafana-stress-dashboard.png', 'Grafana dashboard of the stress test on Azure', max_h_in=7.8)
+    ['WebSocket event latency p95', '< 250 ms', '49 ms'],
+], [3000, 1800, 4226])
+P('The test also exposed a defect: with several replicas, a tracking page missed rider updates handled by another replica. The relay '
+  '(section 3.4) fixed it; with 3 replicas, 8 of 8 tracking pages then received 20 of 20 updates.')
 
 # ------------------------------------------------------------------
-TASK('References')
+TASK('References', brk=True)
 refs = [
     'Bahria University, Software Design & Architecture Lab, Semester Project brief, Fall 2026.',
     'E. Gamma, R. Helm, R. Johnson, J. Vlissides, Design Patterns: Elements of Reusable Object-Oriented Software, Addison-Wesley, 1994.',

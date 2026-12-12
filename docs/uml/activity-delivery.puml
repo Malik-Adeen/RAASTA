@@ -45,8 +45,8 @@ repeat
     :Assign rider
     (manual, or auto with a strategy);
     |System|
-    if (Rider available?) then (no)
-      :Raise "unassigned" alert;
+    if (Still unassigned after 15 min?) then (yes)
+      :Sweep raises "unassigned" alert;
     endif
   repeat while (Rider assigned?) is (no) not (yes)
   :Rider assigned **[Assigned]**
@@ -81,6 +81,6 @@ repeat while (Reschedule?) is (yes **[Rescheduled]**) not (no)
 
 |System|
 :**[ReturnedToSender]**
-notify customer;
+raise "returned" alert, notify customer;
 stop
 @enduml

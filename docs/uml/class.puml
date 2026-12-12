@@ -40,7 +40,7 @@ package "services" {
 
 package "patterns" {
   interface OrderState <<State>> $STATE
-  abstract class PricingFactory <<Factory Method>> $FACTORY
+  interface PricingFactory <<Factory Method>> $FACTORY
   interface Strategy <<Strategy>> $STRATEGY
   interface "geo.Provider" as Provider <<Adapter>> $ADAPTER
   class "events.Bus" as Bus <<Observer>> $OBSERVER
@@ -85,6 +85,8 @@ OrderService ..> Store
 RiderService ..> Store
 AuditLog ..> Store
 NotificationService ..> Store
+AlertService ..> Store
+ETAService ..> Store
 Relay ..> Store : LISTEN/NOTIFY
 
 legend right

@@ -23,15 +23,18 @@ title Factory Method — pricing (pricing/factory.go)
 class PricingService <<Client>> $SERVICE {
   -creators: map[ServiceType]PricingFactory
   -geo: geo.Provider
-  +Quote(req QuoteRequest) Quote
+  +Quote(ctx, req QuoteRequest) (Quote, error)
 }
 
-abstract class PricingFactory <<Creator>> $FACTORY {
-  #cfg: PricingConfig
-  +{abstract} CreateCalculator() PriceCalculator
+interface PricingFactory <<Creator>> $FACTORY {
+  +CreateCalculator() PriceCalculator
   +Price(spec ParcelSpec, distanceKm float64) int
 }
-note right of PricingFactory
+abstract class basePricingFactory $FACTORY {
+  #cfg: PricingConfig
+  +Price(spec ParcelSpec, distanceKm float64) int
+}
+note right of basePricingFactory
   Price() is the same for all types:
   calc := CreateCalculator()
   return round(calc.Quote(spec, km))
@@ -57,9 +60,10 @@ class SameDayCalculator <<ConcreteProduct>> $FACTORY
 class FragileCalculator <<ConcreteProduct>> $FACTORY
 
 PricingService --> PricingFactory : uses
-PricingFactory <|-- StandardPricingFactory
-PricingFactory <|-- SameDayPricingFactory
-PricingFactory <|-- FragilePricingFactory
+PricingFactory <|.. basePricingFactory
+basePricingFactory <|-- StandardPricingFactory : embeds
+basePricingFactory <|-- SameDayPricingFactory : embeds
+basePricingFactory <|-- FragilePricingFactory : embeds
 PricingFactory ..> PriceCalculator : uses
 
 PriceCalculator <|.. StandardCalculator

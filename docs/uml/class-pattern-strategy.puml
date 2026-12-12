@@ -22,7 +22,7 @@ title Strategy — rider assignment (assignment/)
 
 class AssignmentService <<Context>> $SERVICE {
   -strategies: map[string]Strategy
-  +AutoAssign(orderID, strategy string) (riderID, error)
+  +AutoAssign(ctx, orderID, strategy string) (riderID string, error)
 }
 interface Strategy <<Strategy>> $STRATEGY {
   +Name() string

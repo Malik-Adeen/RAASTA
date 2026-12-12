@@ -70,8 +70,9 @@ def P(text, jc='both', before=0, after=120, size=24, bold=False, italic=False, c
     ppr = f'<w:spacing w:before="{before}" w:after="{after}" w:line="276" w:lineRule="auto"/>' + \
           (f'<w:ind w:left="{ind}"/>' if ind else '') + f'<w:jc w:val="{jc}"/>' + ('<w:keepNext/>' if keep else '')
     body.append(f'<w:p><w:pPr>{"<w:keepNext/>" if keep else ""}{ppr.replace("<w:keepNext/>","")}</w:pPr>{runs(text, size, bold, italic, color)}</w:p>')
-def TASK(text):
-    body.append(f'<w:p><w:pPr><w:keepNext/><w:pageBreakBefore/><w:spacing w:before="0" w:after="200"/><w:jc w:val="left"/></w:pPr>{runs(text, 28, True)}</w:p>')
+def TASK(text, brk=False):
+    pb = '<w:pageBreakBefore/>' if brk else ''
+    body.append(f'<w:p><w:pPr><w:keepNext/>{pb}<w:spacing w:before="360" w:after="200"/><w:jc w:val="left"/></w:pPr>{runs(text, 28, True)}</w:p>')
 def H(text):
     body.append(f'<w:p><w:pPr><w:keepNext/><w:spacing w:before="240" w:after="100"/></w:pPr>{runs(text, 26, True)}</w:p>')
 def H3(text):
@@ -157,7 +158,7 @@ heading = doc[ps:pe].replace('<w:t>Lab Task</w:t>', '<w:t>Project Tasks</w:t>').
 end = doc.rfind('<w:sectPr')
 doc = doc[:ps] + heading + ''.join(body) + doc[end:]
 # first TASK must not force a page break right after the "Project Tasks" heading
-doc = doc.replace('<w:pageBreakBefore/>', '', 1)
+# (only References forces a page break now)
 
 open(T + '/word/document.xml', 'w', encoding='utf-8').write(doc)
 

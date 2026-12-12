@@ -96,6 +96,8 @@ class Alert {
   +Kind: failed | unassigned | delayed | returned
   +Message: string
   +Resolved: bool
+  +Resolution: auto | dismissed
+  +ResolvedAt: time.Time
 }
 class Notification {
   +Text: string
