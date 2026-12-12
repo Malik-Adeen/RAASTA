@@ -31,7 +31,8 @@ function preloadFont(): Plugin {
 // version into it. The list is the app shell: the entry chunk and its static imports, every chunk of the
 // rider app (src/features/rider) with its static imports, the CSS those chunks import, and the font. Other
 // pages (dispatcher, maps, cmdk) are cached on first use by the /assets/ cache-first rule, not precached.
-// The version is a hash of the list: hashed file names change whenever their content does.
+// The version is a hash of the list (hashed file names change whenever their content does) plus the bytes
+// of the unhashed public files in it.
 function serviceWorker(): Plugin {
   let urls: string[] = []
   let version = ''
@@ -69,7 +70,11 @@ function serviceWorker(): Plugin {
         '/icons/icon-512.png',
         ...[...keep].sort().map((f) => `/${f}`),
       ]
-      version = createHash('sha256').update(urls.join('\n')).digest('hex').slice(0, 10)
+      // Unhashed public files (favicon, icons, manifest) keep their names when their content changes,
+      // so their bytes go into the version too; otherwise a new icon would stay stuck in the old cache.
+      const h = createHash('sha256').update(urls.join('\n'))
+      for (const u of urls) if (!u.startsWith('/assets/') && u !== '/index.html') h.update(readFileSync(resolve(root, 'public', u.slice(1))))
+      version = h.digest('hex').slice(0, 10)
     },
     closeBundle() {
       // Runs after the public folder was copied, so dist/sw.js exists.
