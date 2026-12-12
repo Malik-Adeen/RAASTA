@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Usage: ./run.sh [smoke|demo|load] [extra k6 args...]
+# Usage: ./run.sh [smoke|demo|load|stress] [extra k6 args...]
 #   BASE_URL (default http://localhost:8080), WS_URL, DURATION (demo profile) pass through.
 # Starts InfluxDB + Grafana if needed, runs k6 in Docker, saves the summary in results/.
 set -euo pipefail

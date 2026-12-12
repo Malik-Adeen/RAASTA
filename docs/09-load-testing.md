@@ -2,12 +2,12 @@
 
 Not a product feature. Lives in `loadtest/`. Used for the demo and to back NFR1.
 
-**Status (11 Dec):** `loadtest/main.js` written and run against the local API (smoke + demo profiles pass every threshold). Live results stream into InfluxDB 1.8 and a provisioned Grafana dashboard (`loadtest/docker-compose.yml`). Next: run the `load` profile against Azure and save the evidence.
+**Status (12 Dec):** smoke and `stress` run against the live Azure API; every threshold passed. Results, Grafana screenshots and Azure Monitor numbers are in `docs/evidence/` (see "Results on Azure" below). Live results stream into InfluxDB 1.8 and a provisioned Grafana dashboard (`loadtest/docker-compose.yml`).
 
 ## Files
 | Path | What |
 |---|---|
-| `loadtest/main.js` | k6 script: 4 scenarios, 3 profiles (`smoke`, `demo`, `load`), thresholds |
+| `loadtest/main.js` | k6 script: 4 scenarios, 4 profiles (`smoke`, `demo`, `load`, `stress`), thresholds |
 | `loadtest/run.sh` | Starts InfluxDB + Grafana if needed, runs k6 in Docker (`grafana/k6:2.4.0`, host network), writes `results/summary-<profile>-<time>.json` |
 | `loadtest/docker-compose.yml` | `influxdb:1.8` (db `k6`, port 8086), `grafana/grafana:13.4.0` (port 3000, anonymous admin), `k6` runner (profile `run`) |
 | `loadtest/grafana/` | Provisioned datasource (`k6-influxdb`) and dashboard **Raasta — k6 load test** (home dashboard) |
@@ -23,14 +23,14 @@ Nothing to install on the laptop except Docker: k6 runs in its container. k6 2.4
 ## Scenarios
 `setup()` logs in the dispatcher, the customer and the 9 riders once (waits out a 429 if the sign-in limit trips), reads each rider's id from `GET /riders/me`, and collects tracking IDs of parcels on the road. Every VU uses those shared tokens; no VU logs in.
 
-| Scenario | What it does | `smoke` | `demo` | `load` |
-|---|---|---|---|---|
-| `browse` | Dispatcher: GET /dashboard/kpis, /alerts, /orders with a status filter, /orders/{id} | 1 | 3 | ramp 0→100 |
-| `track` | Public: GET /track/{id}, then `/ws?trackingId=` held 60 s (`WS_HOLD_MS`); times every event (`ws_event_latency`) | 1 | 5 | ramp 0→80 |
-| `riders` | Rider *n mod 9*: GET /riders/me/tasks, walks the route of a parcel on the road, POST /riders/me/location every 2 s | 1 | 9 | 20→40 |
-| `book` | Customer POST /quotes + POST /orders; dispatcher auto-assign (`least_loaded`, 409 = no rider is expected); the assigned rider does pickup + pickup photo, depart, pings, out_for_delivery, delivery photo, deliver with the OTP | 1 iteration | 2 | 10 |
+| Scenario | What it does | `smoke` | `demo` | `load` | `stress` |
+|---|---|---|---|---|---|
+| `browse` | Dispatcher: GET /dashboard/kpis, /alerts, /orders with a status filter, /orders/{id} | 1 | 3 | ramp 0→100 | ramp 0→450 |
+| `track` | Public: GET /track/{id}, then `/ws?trackingId=` held 60 s (`WS_HOLD_MS`); times every event (`ws_event_latency`) | 1 | 5 | ramp 0→80 | ramp 0→150 |
+| `riders` | Rider *n mod 9*: GET /riders/me/tasks, walks the route of a parcel on the road, POST /riders/me/location every 2 s | 1 | 9 | 20→40 | 9→60 |
+| `book` | Customer POST /quotes + POST /orders; dispatcher auto-assign (`least_loaded`, 409 = no rider is expected); the assigned rider does pickup + pickup photo, depart, pings, out_for_delivery, delivery photo, deliver with the OTP | 1 iteration | 2 | 10 | 5 |
 
-`smoke` runs 30 s, `demo` 15 min (`DURATION=`), `load` 6 min, about 230 VUs at peak. The `riders` and `book` scenarios are how the map moves during the demo (no in-app simulation). Photos: 6 small files from `k6-photos/` are opened in init code (each VU holds its own copy, so not all 115).
+`smoke` runs 30 s, `demo` 15 min (`DURATION=`), `load` 6 min (about 230 VUs at peak), `stress` 8 min plus about 1 min of `setup()` (665 VUs at peak). `stress` keeps adding users to find the breaking point: read it from Grafana's per-interval p95, because the whole-run p95 hides the last minute. It also aborts the run early if errors pass 10% or the whole-run p95 passes 2 s, to save Azure credit. The `riders` and `book` scenarios are how the map moves during the demo (no in-app simulation). Photos: 6 small files from `k6-photos/` are opened in init code (each VU holds its own copy, so not all 115).
 
 ## Test photos (split by use)
 | Folder | Count | Used by | What |
@@ -57,10 +57,29 @@ cd loadtest
 ./run.sh smoke                     # 30 s check of every path
 DURATION=20m ./run.sh demo         # background traffic during the demo
 ./run.sh load                      # the NFR1 run
+./run.sh stress                    # find the breaking point
 ```
 Grafana: http://localhost:3000 (opens on the Raasta dashboard: VUs, req/s and p95 per scenario and endpoint, errors by status, WebSocket event latency, events per type, per-endpoint table). Stop with `docker compose down` (add `-v` to drop the InfluxDB data).
 
-Against Azure: `BASE_URL=https://<api> ./run.sh load` (WS URL is derived: `wss://<api>/ws`). Before the run set `TRACK_RATE_PER_MIN` high on the Container App (e.g. 100000) and put it back to 120 after.
+Against Azure: `BASE_URL=https://<api> ./run.sh stress` (WS URL is derived: `wss://<api>/ws`). Before the run: `az containerapp update -g rg-raasta -n raasta-api --set-env-vars TRACK_RATE_PER_MIN=100000`; after: set it back to 120 and reseed (the `book` scenario leaves delivered orders; reseed command in 08). `LOGIN_RATE_PER_MIN` can stay at 10: `setup()` waits out the 429 once.
+
+## Results on Azure (12 Dec, the report evidence)
+Live API in UAE North (Container Apps 0.5 vCPU / 1 GiB, 1 to 5 replicas, HTTP scale rule 50 concurrent requests; Postgres B1ms), load from one laptop in Islamabad. Round trip to UAE North is about 45 ms, which is the floor of every number.
+
+| Profile | VUs peak | Requests | req/s avg (peak 30 s) | p95 HTTP | Failed | WS connect p95 | WS event p95 | Deliveries | Thresholds |
+|---|---|---|---|---|---|---|---|---|---|
+| smoke | 4 | 113 | 0.9 | 144 ms | 0% | 138 ms | (no events) | 1 | pass |
+| stress (06:33–06:43 UTC) | 665 | 198,010 | 346 (803) | 148 ms | 0% (0 of 198,010) | 238 ms | 49 ms (18,140 events) | 145 | pass |
+
+**Breaking point: about 650 VUs / 800 req/s.** p95 per 30 s stayed between 94 and 112 ms up to 525 VUs and 630 req/s, rose to 178 ms at 665 VUs and 803 req/s, then went over 300 ms (380 ms) in the 06:41:30 window while req/s fell to 683. No request failed at any point. The slow endpoints at the knee were the heavy ones: `GET /track/{id}` p95 780 ms and `GET /orders/{id}` 527 ms (both return the route geometry); the light ones stayed under 230 ms.
+
+**What gave out first was most likely the laptop, not Azure** (medium confidence). At the knee the laptop was receiving about 10 MB/s (2.0 GB over the run), and the biggest responses slowed first, which is what a saturated client downlink looks like. On the Azure side the API had scaled to all 5 replicas by 06:37 but each used at most 0.25 of its 0.5 vCPU, and Postgres peaked at 59% CPU with 30 connections. So the system's real limit is above 800 req/s; finding it would need load from several machines or from inside Azure.
+
+Replicas scaled 1 → 3 → 4 → 5 between 06:34 and 06:37 (Azure Monitor), which shows the autoscale rule working. Full 30 s table, Azure Monitor table, screenshots and summary JSON: `docs/evidence/`.
+
+**Found during the run: live events do not cross replicas.** The event bus and WebSocket hub are in-process, so with more than one replica a tracking page only gets events for rider pings that land on its own replica. One replica (the demo state, and `demo` profile load stays well under the 50-request scale rule) is not affected. The fix would be a shared channel between replicas (Postgres `LISTEN/NOTIFY` or Azure Web PubSub). The sign-in and tracking rate limits are per replica for the same reason. Logged in DECISIONS.
+
+After the run: `TRACK_RATE_PER_MIN` back to 120, database reseeded (146 k6 orders removed; 40 seed orders, 12 users), admin and dispatcher sign-in checked on the live API.
 
 ## Results so far (local, 11 Dec; Omarchy laptop, API + Postgres on the same machine, so not evidence for Azure)
 | Profile | VUs peak | Requests | req/s | p95 HTTP | Failed | WS connect p95 | WS event p95 | Deliveries | Thresholds |

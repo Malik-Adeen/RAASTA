@@ -1,0 +1,327 @@
+{
+    "metrics": {
+        "http_req_sending": {
+            "avg": 0.2119072389380531,
+            "min": 0.029956,
+            "med": 0.204533,
+            "p(90)": 0.32661819999999997,
+            "p(95)": 0.3578905999999998,
+            "max": 0.434552
+        },
+        "http_req_failed": {
+            "fails": 113,
+            "passes": 0,
+            "thresholds": {
+                "rate<0.01": false
+            },
+            "value": 0
+        },
+        "ws_sessions": {
+            "count": 1,
+            "rate": 0.008112064498487875
+        },
+        "data_received": {
+            "count": 277859,
+            "rate": 2254.010129485342
+        },
+        "http_reqs": {
+            "count": 113,
+            "rate": 0.9166632883291298
+        },
+        "vus": {
+            "value": 1,
+            "min": 0,
+            "max": 4
+        },
+        "vus_max": {
+            "min": 4,
+            "max": 4,
+            "value": 4
+        },
+        "iteration_duration": {
+            "max": 49535.391481,
+            "avg": 6906.636669142857,
+            "min": 1305.464524,
+            "med": 2754.7853755,
+            "p(90)": 12854.238728500015,
+            "p(95)": 28393.357196199988
+        },
+        "http_req_receiving": {
+            "min": 0.062828,
+            "med": 0.131996,
+            "p(90)": 0.303475,
+            "p(95)": 0.3599407999999998,
+            "max": 44.277066,
+            "avg": 0.565831610619469
+        },
+        "data_sent": {
+            "count": 64610,
+            "rate": 524.1204872473015
+        },
+        "iterations": {
+            "count": 14,
+            "rate": 0.11356890297883024
+        },
+        "checks": {
+            "passes": 90,
+            "fails": 0,
+            "thresholds": {
+                "rate>0.99": false
+            },
+            "value": 1
+        },
+        "http_req_tls_handshaking": {
+            "min": 0,
+            "med": 0,
+            "p(90)": 0,
+            "p(95)": 0,
+            "max": 55.560903,
+            "avg": 2.3536251238938055
+        },
+        "ws_event_latency": {
+            "med": 0,
+            "p(90)": 0,
+            "p(95)": 0,
+            "max": 0,
+            "avg": 0,
+            "min": 0,
+            "thresholds": {
+                "p(95)<250": false
+            }
+        },
+        "http_req_waiting": {
+            "p(90)": 89.7254802,
+            "p(95)": 143.89677299999997,
+            "max": 162.598147,
+            "avg": 59.82270400884952,
+            "min": 43.870005,
+            "med": 51.280714
+        },
+        "http_req_duration": {
+            "p(90)": 95.7125026,
+            "p(95)": 144.3302134,
+            "max": 162.882158,
+            "avg": 60.6004428584071,
+            "min": 44.320026,
+            "med": 51.590283,
+            "thresholds": {
+                "p(95)<300": false
+            }
+        },
+        "http_req_blocked": {
+            "avg": 4.4215947787610625,
+            "min": 0.000491,
+            "med": 0.000752,
+            "p(90)": 0.0014889999999999999,
+            "p(95)": 0.002257999999999999,
+            "max": 103.114913
+        },
+        "deliveries_completed": {
+            "count": 1,
+            "rate": 0.008112064498487875
+        },
+        "ws_connecting": {
+            "avg": 137.925919,
+            "min": 137.925919,
+            "med": 137.925919,
+            "p(90)": 137.925919,
+            "p(95)": 137.925919,
+            "max": 137.925919,
+            "thresholds": {
+                "p(95)<500": false
+            }
+        },
+        "http_req_duration{expected_response:true}": {
+            "p(95)": 144.3302134,
+            "max": 162.882158,
+            "avg": 60.6004428584071,
+            "min": 44.320026,
+            "med": 51.590283,
+            "p(90)": 95.7125026
+        },
+        "http_req_connecting": {
+            "max": 47.376147,
+            "avg": 2.048770469026549,
+            "min": 0,
+            "med": 0,
+            "p(90)": 0,
+            "p(95)": 0
+        }
+    },
+    "setup_data": {
+        "tracking": [
+            "PK-26-58623",
+            "PK-26-54495",
+            "PK-26-82694",
+            "PK-26-48216",
+            "PK-26-74457",
+            "PK-26-93605",
+            "PK-26-32754",
+            "PK-26-84849",
+            "PK-26-13309",
+            "PK-26-07411",
+            "PK-26-38589",
+            "PK-26-41618"
+        ],
+        "customer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiY3VzdG9tZXIiLCJzdWIiOiJmOTAzYjhlNS0wN2FmLTQ1MDctODBhOC00ZTJjMWM5ZDUzNWUiLCJleHAiOjE3OTcxNDMzODUsImlhdCI6MTc5NzA1Njk4NX0.Kk0yC6F7GOF0PA5bwBoLUBE0PTYxrPUfnNKcUX7ohP8",
+        "dispatcher": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiZGlzcGF0Y2hlciIsInN1YiI6IjJlYTQyNmE3LThiNTAtNDNlNS1iNGQ5LTM0MWVkMTVhMTY1NyIsImV4cCI6MTc5NzE0MzM4NSwiaWF0IjoxNzk3MDU2OTg1fQ.a8ibEcr9MTgSJnH12k9P3f8kihUMrLUIee0Yfm770ck",
+        "riders": [
+            {
+                "id": "7bbdfbe6-8c82-4897-baac-b4496b52086e",
+                "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoicmlkZXIiLCJzdWIiOiI3YmJkZmJlNi04YzgyLTQ4OTctYmFhYy1iNDQ5NmI1MjA4NmUiLCJleHAiOjE3OTcxNDMzODUsImlhdCI6MTc5NzA1Njk4NX0.yfGvt_Bdi7Ey9KlMQbjeUjdR1aOzzemNuVsSbE3PekA"
+            },
+            {
+                "id": "5ea9fc82-69fb-47c1-b2e2-8a3421905f31",
+                "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoicmlkZXIiLCJzdWIiOiI1ZWE5ZmM4Mi02OWZiLTQ3YzEtYjJlMi04YTM0MjE5MDVmMzEiLCJleHAiOjE3OTcxNDMzODUsImlhdCI6MTc5NzA1Njk4NX0.bGLFEfLYIDhTPQk6GXdeLJEDkWn-FE7gPsphhKIeKyI"
+            },
+            {
+                "id": "2c41e4ac-7809-4d73-8711-bcd256c97ea1",
+                "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoicmlkZXIiLCJzdWIiOiIyYzQxZTRhYy03ODA5LTRkNzMtODcxMS1iY2QyNTZjOTdlYTEiLCJleHAiOjE3OTcxNDMzODUsImlhdCI6MTc5NzA1Njk4NX0.cPUvpKoHQ6FpFUM-8oD-7Np14hlVXE8lacLrWk0gQsg"
+            },
+            {
+                "id": "c4197f78-353e-4111-bd7c-f6a1836a33a3",
+                "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoicmlkZXIiLCJzdWIiOiJjNDE5N2Y3OC0zNTNlLTQxMTEtYmQ3Yy1mNmExODM2YTMzYTMiLCJleHAiOjE3OTcxNDMzODUsImlhdCI6MTc5NzA1Njk4NX0.mWHTr6_fQFmLF57D9wzA9uFtwTFmIDtkueYGgVxyuV0"
+            },
+            {
+                "id": "27abc9d7-2ef8-4d22-a766-ccb830a9ab6c",
+                "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoicmlkZXIiLCJzdWIiOiIyN2FiYzlkNy0yZWY4LTRkMjItYTc2Ni1jY2I4MzBhOWFiNmMiLCJleHAiOjE3OTcxNDMzODYsImlhdCI6MTc5NzA1Njk4Nn0.4LDtGkLM8gDm37mnEfn2U1x4AVJBRGPw4eat33vuyts"
+            },
+            {
+                "id": "037b96c0-0571-489d-9311-e2ea2c606fce",
+                "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoicmlkZXIiLCJzdWIiOiIwMzdiOTZjMC0wNTcxLTQ4OWQtOTMxMS1lMmVhMmM2MDZmY2UiLCJleHAiOjE3OTcxNDMzODYsImlhdCI6MTc5NzA1Njk4Nn0.24n5TLeEY4B9XmyUlVcygpVbvOCibxThyxyt4p9c1yQ"
+            },
+            {
+                "id": "cb2bbff6-2128-4f85-ae4a-d1edf6898bd7",
+                "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoicmlkZXIiLCJzdWIiOiJjYjJiYmZmNi0yMTI4LTRmODUtYWU0YS1kMWVkZjY4OThiZDciLCJleHAiOjE3OTcxNDMzODYsImlhdCI6MTc5NzA1Njk4Nn0.XX_4LOJiRMJnfoTR8x1OstbbAXt73Tj2OkibzbQMRrA"
+            },
+            {
+                "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoicmlkZXIiLCJzdWIiOiJiM2Q3NTgxMC1iNzZlLTQ5NTgtOTYzNi1mM2E2MTFlY2RmODkiLCJleHAiOjE3OTcxNDMzODYsImlhdCI6MTc5NzA1Njk4Nn0.pNY_ABZDJi48Us1i_ZHxMbgvw7dRmYS59IG8x2vKnlw",
+                "id": "b3d75810-b76e-4958-9636-f3a611ecdf89"
+            },
+            {
+                "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoicmlkZXIiLCJzdWIiOiI3MGIyN2I4Ny1hYTJmLTQwM2ItYTYzYS00NjhlMzJmYjFmOTMiLCJleHAiOjE3OTcxNDM0NDcsImlhdCI6MTc5NzA1NzA0N30.LUP6257kl0RHdJefEJe7bPf-nkf2HzhAHOG9rZs93ZQ",
+                "id": "70b27b87-aa2f-403b-a63a-468e32fb1f93"
+            }
+        ]
+    },
+    "root_group": {
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {},
+        "checks": {
+            "quote 200": {
+                "name": "quote 200",
+                "path": "::quote 200",
+                "id": "350ed09af8ea53c448eba128e240b4c2",
+                "passes": 1,
+                "fails": 0
+            },
+            "kpis 200": {
+                "path": "::kpis 200",
+                "id": "4e24e0a78c13c2256ee686a808ae1082",
+                "passes": 12,
+                "fails": 0,
+                "name": "kpis 200"
+            },
+            "tasks 200": {
+                "passes": 1,
+                "fails": 0,
+                "name": "tasks 200",
+                "path": "::tasks 200",
+                "id": "4e6e9c043431047f1961f339a8ba9836"
+            },
+            "track 200": {
+                "name": "track 200",
+                "path": "::track 200",
+                "id": "ee652a2f5b74ff04672602d3247570ff",
+                "passes": 1,
+                "fails": 0
+            },
+            "alerts 200": {
+                "id": "604e5bc58ddb94a638f564907ed8961c",
+                "passes": 12,
+                "fails": 0,
+                "name": "alerts 200",
+                "path": "::alerts 200"
+            },
+            "book 201": {
+                "name": "book 201",
+                "path": "::book 201",
+                "id": "f1653bd3665090d360e93c4a2a235082",
+                "passes": 1,
+                "fails": 0
+            },
+            "orders 200": {
+                "path": "::orders 200",
+                "id": "cba71426cf25a3e10b652088d545256e",
+                "passes": 12,
+                "fails": 0,
+                "name": "orders 200"
+            },
+            "location 2xx": {
+                "name": "location 2xx",
+                "path": "::location 2xx",
+                "id": "1a68072971eb74546d7c8bdc93950b00",
+                "passes": 31,
+                "fails": 0
+            },
+            "auto-assign 200/409": {
+                "name": "auto-assign 200/409",
+                "path": "::auto-assign 200/409",
+                "id": "2df236d7b4a8172b93ca299241dff95a",
+                "passes": 1,
+                "fails": 0
+            },
+            "order 200": {
+                "id": "863285201ef3b0333f76a0cace890b44",
+                "passes": 12,
+                "fails": 0,
+                "name": "order 200",
+                "path": "::order 200"
+            },
+            "transition pickup 200": {
+                "passes": 1,
+                "fails": 0,
+                "name": "transition pickup 200",
+                "path": "::transition pickup 200",
+                "id": "db344ff85f50583bd0f7c711ff52b4b5"
+            },
+            "photo pickup 201": {
+                "name": "photo pickup 201",
+                "path": "::photo pickup 201",
+                "id": "46201a98fb1b62f2f01b7d30b9f8a0c3",
+                "passes": 1,
+                "fails": 0
+            },
+            "transition depart 200": {
+                "id": "0f628f17572cd9ee8d85747e0174bec4",
+                "passes": 1,
+                "fails": 0,
+                "name": "transition depart 200",
+                "path": "::transition depart 200"
+            },
+            "transition out_for_delivery 200": {
+                "name": "transition out_for_delivery 200",
+                "path": "::transition out_for_delivery 200",
+                "id": "119f1ef778756d41da87b3ba3c034f9a",
+                "passes": 1,
+                "fails": 0
+            },
+            "photo delivery 201": {
+                "name": "photo delivery 201",
+                "path": "::photo delivery 201",
+                "id": "de080d0dd821fa3b0fbf017a3f8fa05a",
+                "passes": 1,
+                "fails": 0
+            },
+            "transition deliver 200": {
+                "path": "::transition deliver 200",
+                "id": "a0a7fde2603f9cc3c8fad13fc9c497f1",
+                "passes": 1,
+                "fails": 0,
+                "name": "transition deliver 200"
+            }
+        }
+    }
+}

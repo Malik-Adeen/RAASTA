@@ -1,7 +1,7 @@
 // Raasta load test (k6). Not part of the product: it drives the real API from outside.
 // See docs/09-load-testing.md. Run through loadtest/run.sh (k6 + InfluxDB + Grafana in Docker).
 //
-//   PROFILE=smoke|demo|load   (default smoke)
+//   PROFILE=smoke|demo|load|stress   (default smoke)
 //   BASE_URL                  API origin, e.g. http://localhost:8080 or https://<api>
 //   WS_URL                    WebSocket URL, default BASE_URL with ws(s):// + /ws
 //
@@ -70,7 +70,30 @@ const PROFILES = {
     ] },
     book: { executor: 'constant-vus', vus: 10, duration: '6m' },
   },
+  // Find the breaking point (about 8 min + setup): keep adding users until p95 passes 300 ms
+  // or errors climb. Read the break from Grafana's per-interval p95, not the run total.
+  // Aborts early if it falls over (see STRESS_ABORT below) to save Azure credit.
+  stress: {
+    browse: { executor: 'ramping-vus', startVUs: 0, stages: [
+      { duration: '1m', target: 50 }, { duration: '2m', target: 150 }, { duration: '2m', target: 300 },
+      { duration: '2m', target: 450 }, { duration: '30s', target: 450 }, { duration: '30s', target: 0 },
+    ] },
+    track: { executor: 'ramping-vus', startVUs: 0, stages: [
+      { duration: '1m', target: 20 }, { duration: '2m', target: 60 }, { duration: '2m', target: 100 },
+      { duration: '2m', target: 150 }, { duration: '30s', target: 150 }, { duration: '30s', target: 0 },
+    ] },
+    riders: { executor: 'ramping-vus', startVUs: 9, stages: [
+      { duration: '3m', target: 30 }, { duration: '4m', target: 60 }, { duration: '30s', target: 60 }, { duration: '30s', target: 0 },
+    ] },
+    book: { executor: 'constant-vus', vus: 5, duration: '8m' },
+  },
 };
+
+// stress only: stop the run once it has clearly broken (errors > 10% or p95 > 2 s, after 1 min).
+const STRESS_ABORT = PROFILE === 'stress' ? {
+  http_req_failed: ['rate<0.01', { threshold: 'rate<0.10', abortOnFail: true, delayAbortEval: '1m' }],
+  http_req_duration: ['p(95)<300', { threshold: 'p(95)<2000', abortOnFail: true, delayAbortEval: '1m' }],
+} : {};
 
 const scenarios = {};
 for (const [name, cfg] of Object.entries(PROFILES[PROFILE] || PROFILES.smoke)) {
@@ -86,6 +109,7 @@ export const options = {
     ws_connecting: ['p(95)<500'],
     ws_event_latency: ['p(95)<250'],
     checks: ['rate>0.99'],
+    ...STRESS_ABORT,
   },
   summaryTrendStats: ['avg', 'min', 'med', 'p(90)', 'p(95)', 'max'],
 };
