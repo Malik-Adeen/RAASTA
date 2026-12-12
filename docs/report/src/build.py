@@ -15,7 +15,7 @@ def must(old, new, count=1):
 must('<w:r><w:t>Lab</w:t></w:r><w:r><w:rPr><w:spacing w:val="1"/></w:rPr><w:t xml:space="preserve"> </w:t></w:r><w:r><w:t>Journal-</w:t></w:r><w:r w:rsidR="00561F8B"><w:rPr><w:spacing w:val="-5"/></w:rPr><w:t>01</w:t></w:r>',
      '<w:r><w:t>Project Report</w:t></w:r>')
 must('<w:t>STUDENT NAME</w:t>', '<w:t>' + '</w:t></w:r><w:r><w:br/></w:r><w:r><w:t>'.join([
-    'Malik Adeen Rizwan  (01-134232-095)', 'Muhammed Waiz Ahemd  (01-134232-142)', 'Muhammed Anas Gillani  (01-134232-112)']) + '</w:t>')
+    'Malik Adeen Rizwan  (01-134232-095)', 'Muhammed Waiz Ahmad  (01-134232-142)', 'Muhammed Anas Gillani  (01-134232-112)']) + '</w:t>')
 must('<w:t>Enrollment</w:t>', '<w:t></w:t>')
 must('<w:t>BSCS-</w:t></w:r><w:r w:rsidR="00561F8B"><w:rPr><w:rFonts w:ascii="Times New Roman"/><w:b/><w:spacing w:val="-5"/></w:rPr><w:t>1C</w:t>',
      '<w:t>BSCS-7B</w:t></w:r><w:r w:rsidR="00561F8B"><w:rPr><w:rFonts w:ascii="Times New Roman"/><w:b/><w:spacing w:val="-5"/></w:rPr><w:t></w:t>')
